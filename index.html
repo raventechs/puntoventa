@@ -1454,6 +1454,7 @@ onAuthStateChanged(auth,async user=>{
       else{
         const negSnap=await getDoc(doc(db,'negocios',myDoc.negocioId));
         document.getElementById('emp-neg-name').textContent=negSnap.exists()?negSnap.data().nombre:'Negocio';
+        muestraAviso('suc','',{neg:myDoc.negocioId,uid:user.uid});   // muestrario: avisa quién es y en qué sucursal está
         showScreen('screen-employee');
         startEmpVentasListener();
         checkDemo();
@@ -1622,7 +1623,20 @@ if(MUESTRA&&!MUESTRA_EMP){ /* el dueño recarga sus datos cuando el empleado ven
   window.addEventListener('message',ev=>{
     if(ev.origin!==location.origin||!ev.data||ev.data.rtShell!==true)return;
     if(ev.data.tipo==='refrescar'&&typeof myRole!=='undefined'&&myRole==='owner')loadOwnerData().catch(()=>{});
+    if(ev.data.tipo==='moverEmp'&&myRole==='owner')moverEmpleadoMuestra(String(ev.data.uid||''),String(ev.data.neg||''));
   });
+}
+/* Muestrario: el vendedor elige otra sucursal para la pantalla del empleado. El dueño pasa a su empleado
+   aprobado a esa sucursal (usuarios + empleados). Necesita la regla «el dueño mueve a su empleado de sucursal». */
+async function moverEmpleadoMuestra(uid,negId){
+  const emp=empleados.find(e=>e.uid===uid&&e.estado==='aprobado');
+  if(!emp||!negocios.some(n=>n.id===negId)){muestraAviso('empError','ese empleado no está aprobado en este negocio');return;}
+  try{
+    await updateDoc(doc(db,'usuarios',uid),{negocioId:negId});
+    await updateDoc(doc(db,'empleados',emp.id),{negocioId:negId});
+    emp.negocioId=negId;
+    muestraAviso('empMovido');
+  }catch(e){muestraAviso('empError',e&&e.code==='permission-denied'?'faltan las reglas nuevas de Firebase':'error de conexión');}
 }
 async function loadOwnerData(fecha=null){
   const f=fecha||hoy();
@@ -1634,6 +1648,7 @@ async function loadOwnerData(fecha=null){
   ventas=ventasSnap.docs.map(d=>({id:d.id,...d.data()}));
   const empSnap=await getDocs(query(collection(db,'empleados'),where('ownerUid','==',me.uid)));
   empleados=empSnap.docs.map(d=>({id:d.id,...d.data()}));
+  if(MUESTRA&&!MUESTRA_EMP)muestraAviso('codigos','',{codigos:negocios.map(n=>({cod:n.id,nombre:n.nombre||'Sucursal'}))});
   try{
     const gastosSnap=await getDocs(query(collection(db,'gastos'),where('ownerUid','==',me.uid),where('fecha','==',f),orderBy('createdAt','desc')));
     gastos=gastosSnap.docs.map(d=>({id:d.id,...d.data()}));
