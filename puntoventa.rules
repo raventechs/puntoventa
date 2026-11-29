@@ -1,0 +1,129 @@
+rules_version = '2';
+// PuntoVenta — Reglas Firestore endurecidas (dueño + empleados con invitación).
+// v3.13 (29/11/2026): el dueño puede pasar a su empleado a otra de SUS sucursales (solo el campo negocioId). Lo usa el muestrario para cambiar de sucursal.
+// v3.0 (8/11/2026): protege 'plan' (Básica/Avanzada) y 'demoHasta' (prueba de 14 días nueva).
+// Estas reglas NO borran ni modifican datos: solo controlan quién puede leer/escribir.
+// Publicar en Firebase Console → proyecto de PuntoVenta → Firestore Database → Reglas → pegar TODO → Publicar.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function logueado() { return request.auth != null; }
+    function esAnonimo() { return logueado() && request.auth.token.firebase.sign_in_provider == 'anonymous'; }
+    function esDueno(uid) { return logueado() && !esAnonimo() && request.auth.uid == uid; }
+    function esAdmin() {
+      return logueado()
+        && request.auth.token.email == 'rgaraventa@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+    function toca(campos) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasAny(campos);
+    }
+    function yoRef() { return /databases/$(database)/documents/usuarios/$(request.auth.uid); }
+    function yo() { return get(yoRef()).data; }
+    function empleadoAprobado(neg, owner) {
+      return logueado() && !esAnonimo() && exists(yoRef())
+        && yo().get('rol', '') == 'employee'
+        && yo().get('estado', '') == 'aprobado'
+        && yo().get('banned', false) == false
+        && yo().get('negocioId', '') == neg
+        && yo().get('ownerUid', '') == owner;
+    }
+
+    match /usuarios/{uid} {
+      allow get: if esDueno(uid) || esAdmin()
+        || (logueado() && resource.data.get('ownerUid', '') == request.auth.uid);
+      allow list: if esAdmin();
+      allow create: if esAdmin()
+        || (esDueno(uid) && (
+              (request.resource.data.rol == 'owner'
+                && request.resource.data.get('banned', false) == false
+                && request.resource.data.get('status', 'demo') == 'demo'
+                && request.resource.data.get('plan', 'basico') == 'basico'
+                && (!('demoHasta' in request.resource.data)
+                    || (request.resource.data.demoHasta is timestamp
+                        && request.resource.data.demoHasta <= request.time + duration.value(15, 'd')))
+                && !('features' in request.resource.data) && !('isAdmin' in request.resource.data))
+              || (request.resource.data.rol == 'employee'
+                && request.resource.data.estado == 'pendiente'
+                && request.resource.data.get('banned', false) == false
+                && request.resource.data.get('status', 'demo') == 'demo'
+                && !('features' in request.resource.data) && !('isAdmin' in request.resource.data)
+                && get(/databases/$(database)/documents/negocios/$(request.resource.data.negocioId)).data.ownerUid == request.resource.data.ownerUid)
+           ));
+      allow update: if esAdmin()
+        || (esDueno(uid) && !toca(['status','banned','demoExpiry','demoHasta','plan','isAdmin','features','rol','estado','ownerUid','negocioId']))
+        || (logueado() && resource.data.get('ownerUid', '') == request.auth.uid && uid != request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado'])
+            && request.resource.data.estado in ['aprobado', 'rechazado'])
+        // v3.13: el dueño pasa a su empleado a otra de sus propias sucursales (solo negocioId)
+        || (esDueno(resource.data.get('ownerUid', '')) && uid != request.auth.uid
+            && resource.data.get('rol', '') == 'employee'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['negocioId'])
+            && get(/databases/$(database)/documents/negocios/$(request.resource.data.negocioId)).data.ownerUid == request.auth.uid);
+      allow delete: if esAdmin();
+    }
+
+    match /negocios/{nid} {
+      allow read: if esDueno(resource.data.ownerUid) || esAdmin()
+        || (logueado() && exists(yoRef()) && yo().get('negocioId', '') == nid);
+      allow create: if esDueno(request.resource.data.ownerUid);
+      allow update: if esDueno(resource.data.ownerUid) && request.resource.data.ownerUid == resource.data.ownerUid;
+      allow delete: if esDueno(resource.data.ownerUid) || esAdmin();
+    }
+
+    match /invitaciones/{code} {
+      allow get: if true;
+      allow create: if esDueno(request.resource.data.ownerUid)
+        && request.resource.data.usado == false
+        && get(/databases/$(database)/documents/negocios/$(request.resource.data.negocioId)).data.ownerUid == request.auth.uid;
+      allow update: if logueado()
+        && resource.data.usado == false
+        && request.resource.data.usado == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['usado','usadoPor','usadoAt']);
+      allow delete: if esDueno(resource.data.ownerUid);
+    }
+
+    match /empleados/{eid} {
+      allow read: if esDueno(resource.data.ownerUid) || (logueado() && resource.data.uid == request.auth.uid) || esAdmin();
+      allow create: if esDueno(request.resource.data.ownerUid)
+        || (logueado() && request.resource.data.uid == request.auth.uid
+            && request.resource.data.estado == 'pendiente'
+            && get(/databases/$(database)/documents/negocios/$(request.resource.data.negocioId)).data.ownerUid == request.resource.data.ownerUid);
+      allow update: if esDueno(resource.data.ownerUid) && request.resource.data.ownerUid == resource.data.ownerUid;
+      allow delete: if esDueno(resource.data.ownerUid);
+    }
+
+    // ── Ventas: dueño y empleado aprobado ──
+    match /ventas/{vid} {
+      allow read: if esDueno(resource.data.ownerUid) || (logueado() && resource.data.empleadoUid == request.auth.uid) || esAdmin();
+      allow create: if esDueno(request.resource.data.ownerUid)
+        || (request.resource.data.empleadoUid == request.auth.uid
+            && empleadoAprobado(request.resource.data.negocioId, request.resource.data.ownerUid));
+      allow update: if (esDueno(resource.data.ownerUid) || (logueado() && resource.data.empleadoUid == request.auth.uid))
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && request.resource.data.empleadoUid == resource.data.empleadoUid;
+      allow delete: if esDueno(resource.data.ownerUid) || (logueado() && resource.data.empleadoUid == request.auth.uid);
+    }
+
+    // ── Gastos y clientes: solo el dueño ──
+    match /gastos/{gid} {
+      allow read: if esDueno(resource.data.ownerUid) || esAdmin();
+      allow create: if esDueno(request.resource.data.ownerUid);
+      allow update: if esDueno(resource.data.ownerUid) && request.resource.data.ownerUid == resource.data.ownerUid;
+      allow delete: if esDueno(resource.data.ownerUid);
+    }
+    match /clientes/{cid} {
+      allow read: if esDueno(resource.data.ownerUid) || esAdmin();
+      allow create: if esDueno(request.resource.data.ownerUid);
+      allow update: if esDueno(resource.data.ownerUid) && request.resource.data.ownerUid == resource.data.ownerUid;
+      allow delete: if esDueno(resource.data.ownerUid);
+    }
+
+    match /errores/{id} {
+      allow create: if logueado();
+      allow read, delete: if esAdmin();
+    }
+
+    match /{path=**} { allow read, write: if false; }
+  }
+}
