@@ -835,6 +835,7 @@ var __rtPWA = (function() {
     <div class="admin-header-title">⚡ Panel Admin</div>
     <div class="admin-header-right">
       <span class="admin-badge">SUPER USUARIO</span>
+      <a class="btn-admin-exit" href="muestrario.html" style="text-decoration:none;margin-right:6px">🖥️ Muestrario</a>
       <button class="btn-admin-exit" id="btn-admin-exit">Salir</button>
     </div>
   </div>
@@ -1039,7 +1040,18 @@ const FB={
 };
 const ADMIN_PIN="";
 
-const fbApp=initializeApp(FB);
+/* ══ MUESTRARIO (pantalla doble) ══
+   muestrario.html abre la app dos veces: arriba el dueño y abajo el empleado (?muestra=1&vista=emp).
+   La pantalla del empleado usa una app de Firebase con otro nombre: su sesión se guarda aparte y se puede
+   entrar con el mail del empleado sin cerrar la del dueño. Sin ?muestra=1 todo funciona igual que siempre. */
+const _MQS=new URLSearchParams(location.search);
+const MUESTRA=_MQS.get('muestra')==='1';
+const MUESTRA_EMP=MUESTRA&&_MQS.get('vista')==='emp';
+function muestraAviso(tipo,txt,extra){
+  if(!MUESTRA||parent===window)return;
+  try{parent.postMessage(Object.assign({rtMuestra:true,tipo,txt:txt||'',vista:MUESTRA_EMP?'caja':'dueno'},extra||{}),location.origin);}catch(_){}
+}
+const fbApp=MUESTRA_EMP?initializeApp(FB,'muestraEmp'):initializeApp(FB);
 const auth=getAuth(fbApp);
 const db=getFirestore(fbApp);
 async function logError(origen, mensaje, extra) {
@@ -1606,6 +1618,12 @@ document.getElementById('btn-theme').addEventListener('click',toggleTheme);
 document.getElementById('btn-theme-emp').addEventListener('click',toggleTheme);
 let fechaVentasSeleccionada=null; // null = hoy
 
+if(MUESTRA&&!MUESTRA_EMP){ /* el dueño recarga sus datos cuando el empleado vende en la otra pantalla */
+  window.addEventListener('message',ev=>{
+    if(ev.origin!==location.origin||!ev.data||ev.data.rtShell!==true)return;
+    if(ev.data.tipo==='refrescar'&&typeof myRole!=='undefined'&&myRole==='owner')loadOwnerData().catch(()=>{});
+  });
+}
 async function loadOwnerData(fecha=null){
   const f=fecha||hoy();
   const negSnap=await getDocs(query(collection(db,'negocios'),where('ownerUid','==',me.uid)));
@@ -2713,6 +2731,7 @@ document.getElementById('btn-venta').addEventListener('click',async()=>{
     selectedMedio=null;
     MEDIOS_SIMPLES.forEach(m=>document.getElementById(`m-${m}`).className='medio-opt');
     toast('Venta registrada','green');
+    muestraAviso('marca','Venta $'+Number(importe).toLocaleString('es-AR'));
   }catch(e){toast('Error al registrar','err');}
 });
 document.getElementById("btn-google").addEventListener("click",async()=>{
