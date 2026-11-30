@@ -1137,15 +1137,19 @@ document.getElementById('btn-inv-register').addEventListener('click',async()=>{
   const errEl=document.getElementById('inv-err');errEl.style.display='none';
   if(!email||!pass){errEl.textContent='Completá todos los campos';errEl.style.display='block';return;}
   const btn=document.getElementById('btn-inv-register');btn.disabled=true;btn.textContent='Registrando...';
+  let _fin;_invRegistrando=new Promise(r=>_fin=r);
   try{
     const cred=await createUserWithEmailAndPassword(auth,email,pass);
     await setDoc(doc(db,'usuarios',cred.user.uid),{uid:cred.user.uid,email,rol:'employee',ownerUid:activeInvite.ownerUid,negocioId:activeInvite.negocioId,estado:'pendiente',banned:false,status:'demo',demoStart:serverTimestamp(),createdAt:serverTimestamp()});
     await addDoc(collection(db,'empleados'),{uid:cred.user.uid,email,ownerUid:activeInvite.ownerUid,negocioId:activeInvite.negocioId,estado:'pendiente',inviteCode:activeInvite.code,createdAt:serverTimestamp()});
     // Se marca la invitación como usada recién con la cuenta ya creada (las reglas exigen estar logueado)
     try{await updateDoc(doc(db,'invitaciones',activeInvite.code),{usado:true,usadoPor:email,usadoAt:serverTimestamp()});}catch(e){console.warn('invitacion',e);}
-    window.history.replaceState({},'',window.location.pathname);
+    window.history.replaceState({},'',window.location.pathname+(MUESTRA_EMP?'?muestra=1&vista=emp':''));
     activeInvite=null;
+    _fin();_invRegistrando=null;
+    muestraAviso('empNuevo','Nuevo empleado: '+email.split('@')[0]);
   }catch(e){
+    _fin();_invRegistrando=null;
     const msgs={'auth/email-already-in-use':'Ya existe cuenta con ese email.','auth/weak-password':'Mínimo 6 caracteres.'};
     errEl.textContent=msgs[e.code]||'Error al registrarse.';errEl.style.display='block';
     btn.disabled=false;btn.textContent='Unirme al negocio →';
@@ -1420,7 +1424,10 @@ function checkDemo(){
 }
 
 document.getElementById('btn-demo-logout').addEventListener('click',()=>signOut(auth));
+let _muestraInvIni=false,_invRegistrando=null;
 onAuthStateChanged(auth,async user=>{
+  if(MUESTRA_EMP&&_inviteCode&&!_muestraInvIni){_muestraInvIni=true;if(user){await signOut(auth);return;}}   // muestrario: el empleado nuevo entra limpio con la invitación
+  if(user&&_invRegistrando){try{await _invRegistrando;}catch(e){}}   // esperar a que se guarde el empleado (si no, se crearía como dueño)
   if(activeInvite&&!user)return; // No pisar la pantalla de invitación
   document.getElementById('loading-screen').style.display='none';
   if(user){
@@ -1448,6 +1455,7 @@ onAuthStateChanged(auth,async user=>{
       showScreen('screen-owner');
       renderPage(esBasico()?'vender':'dashboard');
       checkDemo();
+      muestraEscucharDueno();
       initOffline();
       chequearBackupDiario();
       cargarDepartamentos().then(()=>renderChipsDeptos());
@@ -1624,9 +1632,44 @@ let fechaVentasSeleccionada=null; // null = hoy
 if(MUESTRA&&!MUESTRA_EMP){ /* el dueño recarga sus datos cuando el empleado vende en la otra pantalla */
   window.addEventListener('message',ev=>{
     if(ev.origin!==location.origin||!ev.data||ev.data.rtShell!==true)return;
-    if(ev.data.tipo==='refrescar'&&typeof myRole!=='undefined'&&myRole==='owner')loadOwnerData().catch(()=>{});
+    if(ev.data.tipo==='refrescar'&&typeof myRole!=='undefined'&&myRole==='owner')loadOwnerData().then(muestraRepintar).catch(()=>{});
     if(ev.data.tipo==='moverEmp'&&myRole==='owner')moverEmpleadoMuestra(String(ev.data.uid||''),String(ev.data.neg||''));
+    if(ev.data.tipo==='crearInvite'&&myRole==='owner')crearInviteMuestra(String(ev.data.neg||''));
   });
+}
+/* Muestrario: el panel del dueño se actualiza solo (ventas de hoy y empleados) sin tocar la página donde se está escribiendo */
+let _muestraUnsub=[];
+function muestraRepintar(){
+  if(myRole!=='owner')return;
+  if(['dashboard','negocios','ventas','empleados'].includes(currentPage))renderPage(currentPage);
+  updPendBadge();
+}
+function muestraEscucharDueno(){
+  if(!MUESTRA||MUESTRA_EMP||myRole!=='owner'||_muestraUnsub.length)return;
+  let primeraV=true,primeraE=true;
+  _muestraUnsub.push(onSnapshot(query(collection(db,'ventas'),where('ownerUid','==',me.uid),where('fecha','==',hoy()),orderBy('createdAt','desc')),snap=>{
+    if(primeraV){primeraV=false;return;}
+    if(fechaVentasSeleccionada!==null)return;
+    ventas=snap.docs.map(d=>({id:d.id,...d.data()}));muestraRepintar();
+  },()=>{}));
+  _muestraUnsub.push(onSnapshot(query(collection(db,'empleados'),where('ownerUid','==',me.uid)),snap=>{
+    const antes=new Set(empleados.filter(e=>e.estado==='pendiente').map(e=>e.id));
+    empleados=snap.docs.map(d=>({id:d.id,...d.data()}));
+    if(primeraE){primeraE=false;}
+    else if(empleados.some(e=>e.estado==='pendiente'&&!antes.has(e.id))){toast('👤 Nuevo empleado esperando aprobación','green');renderPage('empleados');}
+    else muestraRepintar();
+    muestraAviso('codigos','',{codigos:negocios.map(n=>({cod:n.id,nombre:n.nombre||'Sucursal'})),emps:empleados.filter(e=>e.estado==='aprobado').length});
+  },()=>{}));
+}
+/* Muestrario: «Sumar empleado» crea una invitación y la pantalla de abajo se abre con ella */
+async function crearInviteMuestra(negId){
+  const neg=negocios.find(n=>n.id===negId)||negocios[0];
+  if(!neg){muestraAviso('empError','primero creá un negocio');return;}
+  try{
+    const code=Math.random().toString(36).substring(2,10)+Date.now().toString(36);
+    await setDoc(doc(db,'invitaciones',code),{negocioId:neg.id,ownerUid:me.uid,expiry:Timestamp.fromDate(new Date(Date.now()+86400000)),usado:false,createdAt:serverTimestamp()});
+    muestraAviso('invite','',{code,neg:neg.id,nombre:neg.nombre||''});
+  }catch(e){muestraAviso('empError','no se pudo crear la invitación');}
 }
 /* Muestrario: el vendedor elige otra sucursal para la pantalla del empleado. El dueño pasa a su empleado
    aprobado a esa sucursal (usuarios + empleados). Necesita la regla «el dueño mueve a su empleado de sucursal». */
@@ -1650,7 +1693,7 @@ async function loadOwnerData(fecha=null){
   ventas=ventasSnap.docs.map(d=>({id:d.id,...d.data()}));
   const empSnap=await getDocs(query(collection(db,'empleados'),where('ownerUid','==',me.uid)));
   empleados=empSnap.docs.map(d=>({id:d.id,...d.data()}));
-  if(MUESTRA&&!MUESTRA_EMP)muestraAviso('codigos','',{codigos:negocios.map(n=>({cod:n.id,nombre:n.nombre||'Sucursal'}))});
+  if(MUESTRA&&!MUESTRA_EMP)muestraAviso('codigos','',{codigos:negocios.map(n=>({cod:n.id,nombre:n.nombre||'Sucursal'})),emps:empleados.filter(e=>e.estado==='aprobado').length});
   try{
     const gastosSnap=await getDocs(query(collection(db,'gastos'),where('ownerUid','==',me.uid),where('fecha','==',f),orderBy('createdAt','desc')));
     gastos=gastosSnap.docs.map(d=>({id:d.id,...d.data()}));
@@ -2132,6 +2175,7 @@ async function aprobar(id){
   await updateDoc(doc(db,'usuarios',emp.uid),{estado:'aprobado'});
   emp.estado='aprobado';
   toast('Empleado aprobado','green');renderEmpleados();updPendBadge();
+  muestraAviso('empAprobado','Empleado aprobado');
 }
 async function rechazar(id){
   const idx=empleados.findIndex(e=>e.id===id);if(idx<0)return;

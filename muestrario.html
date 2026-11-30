@@ -110,11 +110,11 @@ const CONFIG={
   logo:'Punto<span>Venta</span>',
   app:'./',
   clave:'puntoventa_muestra',
-  ayuda:'Abajo entrá con el mail del <b>empleado</b> de la demo, registrá una venta y mirá cómo aparece en el panel del <b>dueño</b>.',
+  ayuda:'Arriba entrá como <b>dueño</b>. Abajo tocá <b>👤 Sumar empleado</b> (o entrá con un empleado ya aprobado), registrá una venta y mirala aparecer arriba.',
   flecha:'Lo que vende el empleado llega al dueño',
   vistas:[ /* la primera va ARRIBA en celular */
     {id:'dueno',ico:'👔',titulo:'Dueño',sub:'Panel del negocio',url:()=>'?muestra=1'},
-    {id:'caja',ico:'🧾',titulo:'Empleado',sub:'Registra la venta',url:()=>'?muestra=1&vista=emp',
+    {id:'caja',ico:'🧾',titulo:'Empleado',sub:'Registra la venta',url:c=>'?muestra=1&vista=emp'+(c.invite?'&invite='+encodeURIComponent(c.invite):''),
      espera:'<b>Esperando al dueño</b>Entrá arriba con la cuenta de demostración (con una sucursal activa) y la pantalla del empleado se abre sola.'}
   ]
 };
@@ -154,8 +154,10 @@ function usarCod(c){ctx.cod=c;CONFIG.vistas.slice(1).forEach(cargar);pintarSel()
 function pintarSel(){const v=CONFIG.vistas[1],x=$('#x_'+v.id);if(!x)return;
   x.innerHTML='';pintarSucs();}
 function pintarSucs(){const b=$('#sucs');if(!b)return;
-  if(ctx.codigos.length<2){b.hidden=true;b.innerHTML='';return;}
+  const sumar=!ctx.empUid&&ctx.codigos.length>0;   /* todavía no hay un empleado aprobado adentro: ofrecer crearlo */
+  if(ctx.codigos.length<2&&!sumar){b.hidden=true;b.innerHTML='';return;}
   b.hidden=false;
+  if(sumar){b.innerHTML=`<span class="sl">👤 Sin empleado</span><button class="chip on" onclick="sumarEmpleado()">➕ Sumar empleado</button>`+(ctx.emps?`<span class="sl" style="text-transform:none">o entrá abajo con uno aprobado</span>`:'');return;}
   b.innerHTML=`<span class="sl">🏪 Sucursal</span>`+ctx.codigos.map(c=>`<button class="chip${c.cod===ctx.cod?' on':''}" data-cod="${esc(c.cod)}" onclick="cambiarSuc(this.dataset.cod)">${esc(c.nombre)}</button>`).join('');
   const on=b.querySelector('.chip.on');if(on)on.scrollIntoView({block:'nearest',inline:'center'});}
 function cambiarSuc(c){if(c===ctx.cod)return;const n=(ctx.codigos.find(x=>x.cod===c)||{}).nombre||'';
@@ -164,6 +166,11 @@ function cambiarSuc(c){if(c===ctx.cod)return;const n=(ctx.codigos.find(x=>x.cod=
   try{f.contentWindow.postMessage({rtShell:true,tipo:'moverEmp',uid:ctx.empUid,neg:c},location.origin);}catch(e){return;}
   ctx.prev=ctx.cod;ctx.cod=c;pintarSel();if(n)feed('🏪 Cambiaste a la sucursal '+n);}
 
+function sumarEmpleado(){
+  const f=document.querySelector('#s_'+CONFIG.vistas[0].id+' iframe');
+  try{f.contentWindow.postMessage({rtShell:true,tipo:'crearInvite',neg:ctx.cod||(ctx.codigos[0]||{}).cod||''},location.origin);}catch(e){return;}
+  feed('Creando la invitación…');}
+function recargarEmp(){const f=document.querySelector('#s_'+CONFIG.vistas[1].id+' iframe');if(f)f.src=url(CONFIG.vistas[1]);}
 /* ====== AMPLIAR / VER LAS DOS ====== */
 function toggleMax(id){if(max===id)return verDos();max=id;pintarMax();}
 function verDos(){max=null;pintarMax();}
@@ -180,10 +187,15 @@ window.addEventListener('message',ev=>{
   const d=ev.data;
   if(d.tipo==='codigos'&&Array.isArray(d.codigos)){
     ctx.codigos=d.codigos.filter(c=>c&&typeof c.cod==='string').map(c=>({cod:c.cod,nombre:String(c.nombre||'Sucursal')}));
+    ctx.emps=Number(d.emps)||0;
     pintarSel();
     return;
   }
   if(d.tipo==='suc'&&typeof d.neg==='string'){ctx.cod=d.neg;ctx.empUid=String(d.uid||'');pintarSel();return;} /* el empleado avisa quién es y en qué sucursal está */
+  if(d.tipo==='invite'&&typeof d.code==='string'){ctx.invite=d.code;ctx.cod=d.neg||ctx.cod;recargarEmp();ctx.invite=null;
+    if(max)verDos();feed('👤 Abajo: poné un mail y contraseña para el empleado de '+(d.nombre||'tu negocio'));return;}
+  if(d.tipo==='empNuevo'){flash(CONFIG.vistas[0].id);feed('⏳ '+(d.txt||'Empleado nuevo')+' · aprobalo arriba en Empleados');return;}
+  if(d.tipo==='empAprobado'){recargarEmp();feed('✅ Empleado aprobado · abajo ya puede vender');return;}
   if(d.tipo==='empMovido'){const v=CONFIG.vistas[1];const f=document.querySelector('#s_'+v.id+' iframe');if(f)f.src=f.src;return;}
   if(d.tipo==='empError'){if(ctx.prev!==undefined)ctx.cod=ctx.prev;feed('⚠️ No se pudo cambiar de sucursal: '+(d.txt||'revisá las reglas de Firebase'));pintarSel();return;}
   CONFIG.vistas.filter(v=>v.id!==d.vista).forEach(v=>{flash(v.id);
