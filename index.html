@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PuntoVenta">
-<!-- PuntoVenta v3.9 — 2026-11-09 — PLUS: Catálogo con stock y alertas (productos dentro del negocio, venta tocando productos, aviso de faltantes) y Tablero del dueño; ambos se activan con botones en el menú admin; cuentas anteriores y pruebas de 14 días los ven. v3.0 — 2026-11-08 — PLAN BÁSICO/AVANZADA: cuentas nuevas arrancan en Básica (Vender, Ventas, En cuenta, Gastos, Caja); Avanzada se activa desde el menú admin. Formas de pago nuevas: Transferencia, Fiado y pago mixto. Fiado = cuenta corriente por cliente (deuda, cobros parciales, aviso por WhatsApp). Prueba de 14 días nueva (demoHasta, sin bloqueo) solo para cuentas nuevas. ARREGLO: la fecha del día usaba hora UTC (ventas de las 21 a 24 hs quedaban en el día siguiente); ahora hora de Argentina. Los empleados ya no se bloquean por la prueba. v2.2 — 2026-10-26 — BACKUP ARREGLADO: el botón no funcionaba (la función no era visible desde la pantalla) y el automático no guardaba nada. v2.1 — 2026-07-02 — P1+P3+P5 ROBUSTEZ -->
+<!-- PuntoVenta v3.16 — 2026-12-02 — ARREGLO: la lista de clientes «En cuenta» ya no depende de un índice de Firestore (el cliente se guardaba pero no aparecía); si falla la lectura ahora avisa con el motivo. v3.9 — 2026-11-09 — PLUS: Catálogo con stock y alertas (productos dentro del negocio, venta tocando productos, aviso de faltantes) y Tablero del dueño; ambos se activan con botones en el menú admin; cuentas anteriores y pruebas de 14 días los ven. v3.0 — 2026-11-08 — PLAN BÁSICO/AVANZADA: cuentas nuevas arrancan en Básica (Vender, Ventas, En cuenta, Gastos, Caja); Avanzada se activa desde el menú admin. Formas de pago nuevas: Transferencia, Fiado y pago mixto. Fiado = cuenta corriente por cliente (deuda, cobros parciales, aviso por WhatsApp). Prueba de 14 días nueva (demoHasta, sin bloqueo) solo para cuentas nuevas. ARREGLO: la fecha del día usaba hora UTC (ventas de las 21 a 24 hs quedaban en el día siguiente); ahora hora de Argentina. Los empleados ya no se bloquean por la prueba. v2.2 — 2026-10-26 — BACKUP ARREGLADO: el botón no funcionaba (la función no era visible desde la pantalla) y el automático no guardaba nada. v2.1 — 2026-07-02 — P1+P3+P5 ROBUSTEZ -->
 <title>PuntoVenta</title>
 <meta name="theme-color" content="#F27B13">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1702,12 +1702,16 @@ async function loadOwnerData(fecha=null){
     gastos=[];
   }
   try{
-    const clientesSnap=await getDocs(query(collection(db,'clientes'),where('ownerUid','==',me.uid),orderBy('createdAt','desc')));
-    const _todos=clientesSnap.docs.map(d=>({id:d.id,...d.data()}));
+    // v3.14: sin orderBy (no pide índice compuesto): se ordena acá. Antes, si el índice faltaba, la lista quedaba vacía aunque el cliente se hubiera guardado.
+    const clientesSnap=await getDocs(query(collection(db,'clientes'),where('ownerUid','==',me.uid)));
+    const _ms=x=>{const t=x&&x.createdAt;return t&&t.toMillis?t.toMillis():(t&&t.seconds?t.seconds*1000:Date.now());};
+    const _todos=clientesSnap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>_ms(b)-_ms(a));
     clientes=_todos.filter(c=>c.tipo!=='cc');   // planes de cuotas (Plus Morosidad)
     cuentas=_todos.filter(c=>c.tipo==='cc');    // fiado / cuenta corriente
   }catch(e){
     console.error('Error al cargar clientes:',e);
+    try{logError('cargarClientes',(e&&(e.code||e.message))||'');}catch(x){}
+    toast('No se pudo leer la lista de clientes: '+((e&&(e.code||e.message))||'error'),'err');
     clientes=[];cuentas=[];
   }
   updPendBadge();

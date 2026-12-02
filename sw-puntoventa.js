@@ -1,7 +1,7 @@
 // sw-puntoventa.js — Service Worker PuntoVenta v3.0
 // P3 ROBUSTEZ: Caja + Ventas offline
 
-const CACHE_NAME = 'puntoventa-v3.15';
+const CACHE_NAME = 'puntoventa-v3.16';
 // Rutas en la raíz del dominio (puntoventa.raventechsapp.com)
 const SHELL = ['/', '/index.html'];
 const EXTRA = [
