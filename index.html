@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PuntoVenta">
-<!-- PuntoVenta v3.16 — 2026-12-02 — ARREGLO: la lista de clientes «En cuenta» ya no depende de un índice de Firestore (el cliente se guardaba pero no aparecía); si falla la lectura ahora avisa con el motivo. v3.9 — 2026-11-09 — PLUS: Catálogo con stock y alertas (productos dentro del negocio, venta tocando productos, aviso de faltantes) y Tablero del dueño; ambos se activan con botones en el menú admin; cuentas anteriores y pruebas de 14 días los ven. v3.0 — 2026-11-08 — PLAN BÁSICO/AVANZADA: cuentas nuevas arrancan en Básica (Vender, Ventas, En cuenta, Gastos, Caja); Avanzada se activa desde el menú admin. Formas de pago nuevas: Transferencia, Fiado y pago mixto. Fiado = cuenta corriente por cliente (deuda, cobros parciales, aviso por WhatsApp). Prueba de 14 días nueva (demoHasta, sin bloqueo) solo para cuentas nuevas. ARREGLO: la fecha del día usaba hora UTC (ventas de las 21 a 24 hs quedaban en el día siguiente); ahora hora de Argentina. Los empleados ya no se bloquean por la prueba. v2.2 — 2026-10-26 — BACKUP ARREGLADO: el botón no funcionaba (la función no era visible desde la pantalla) y el automático no guardaba nada. v2.1 — 2026-07-02 — P1+P3+P5 ROBUSTEZ -->
+<!-- PuntoVenta v3.17 — 2026-12-04 — La carga de ventas/gastos ya no se corta si falta un índice de Firestore (sin esto no se veían ni clientes ni ventas) y la app se actualiza sola al salir una versión nueva. v3.16 — 2026-12-02 — ARREGLO: la lista de clientes «En cuenta» ya no depende de un índice de Firestore (el cliente se guardaba pero no aparecía); si falla la lectura ahora avisa con el motivo. v3.9 — 2026-11-09 — PLUS: Catálogo con stock y alertas (productos dentro del negocio, venta tocando productos, aviso de faltantes) y Tablero del dueño; ambos se activan con botones en el menú admin; cuentas anteriores y pruebas de 14 días los ven. v3.0 — 2026-11-08 — PLAN BÁSICO/AVANZADA: cuentas nuevas arrancan en Básica (Vender, Ventas, En cuenta, Gastos, Caja); Avanzada se activa desde el menú admin. Formas de pago nuevas: Transferencia, Fiado y pago mixto. Fiado = cuenta corriente por cliente (deuda, cobros parciales, aviso por WhatsApp). Prueba de 14 días nueva (demoHasta, sin bloqueo) solo para cuentas nuevas. ARREGLO: la fecha del día usaba hora UTC (ventas de las 21 a 24 hs quedaban en el día siguiente); ahora hora de Argentina. Los empleados ya no se bloquean por la prueba. v2.2 — 2026-10-26 — BACKUP ARREGLADO: el botón no funcionaba (la función no era visible desde la pantalla) y el automático no guardaba nada. v2.1 — 2026-07-02 — P1+P3+P5 ROBUSTEZ -->
 <title>PuntoVenta</title>
 <meta name="theme-color" content="#F27B13">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1689,8 +1689,16 @@ async function loadOwnerData(fecha=null){
   negocios=negSnap.docs.map(d=>({id:d.id,...d.data()}));
   try{const g=localStorage.getItem('pv_negventa_'+me.uid);if(g&&negocios.some(n=>n.id===g))negVentaId=g;}catch(e){}   // v3.11: recuerda la sucursal elegida para vender
   try{setTopTitle();}catch(e){}
-  const ventasSnap=await getDocs(query(collection(db,'ventas'),where('ownerUid','==',me.uid),where('fecha','==',f),orderBy('createdAt','desc')));
-  ventas=ventasSnap.docs.map(d=>({id:d.id,...d.data()}));
+  // v3.17: si Firestore pide un índice que falta, se lee sin orden y se ordena acá (antes se cortaba la carga y no se veían ni clientes ni ventas)
+  const _ms17=x=>{const t=x&&x.createdAt;return t&&t.toMillis?t.toMillis():(t&&t.seconds?t.seconds*1000:Date.now());};
+  try{
+    const ventasSnap=await getDocs(query(collection(db,'ventas'),where('ownerUid','==',me.uid),where('fecha','==',f),orderBy('createdAt','desc')));
+    ventas=ventasSnap.docs.map(d=>({id:d.id,...d.data()}));
+  }catch(e){
+    try{logError('cargarVentasIndice',(e&&(e.code||e.message))||'');}catch(x){}
+    const vs=await getDocs(query(collection(db,'ventas'),where('ownerUid','==',me.uid),where('fecha','==',f)));
+    ventas=vs.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>_ms17(b)-_ms17(a));
+  }
   const empSnap=await getDocs(query(collection(db,'empleados'),where('ownerUid','==',me.uid)));
   empleados=empSnap.docs.map(d=>({id:d.id,...d.data()}));
   if(MUESTRA&&!MUESTRA_EMP)muestraAviso('codigos','',{codigos:negocios.map(n=>({cod:n.id,nombre:n.nombre||'Sucursal'})),emps:empleados.filter(e=>e.estado==='aprobado').length});
@@ -1699,7 +1707,7 @@ async function loadOwnerData(fecha=null){
     gastos=gastosSnap.docs.map(d=>({id:d.id,...d.data()}));
   }catch(e){
     console.error('Error al cargar gastos:',e);
-    gastos=[];
+    try{const gs=await getDocs(query(collection(db,'gastos'),where('ownerUid','==',me.uid),where('fecha','==',f)));gastos=gs.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>_ms17(b)-_ms17(a));}catch(x){gastos=[];}
   }
   try{
     // v3.14: sin orderBy (no pide índice compuesto): se ordena acá. Antes, si el índice faltaba, la lista quedaba vacía aunque el cliente se hubiera guardado.
@@ -2816,7 +2824,11 @@ document.getElementById("btn-google").addEventListener("click",async()=>{
 
 // === CÓDIGO MOVIDO AL MÓDULO PARA ACCESO A VARIABLES ===
 if ('serviceWorker' in navigator) {
+    // v3.17: cuando sale una versión nueva la app se recarga sola una vez (el cliente no tiene que hacer nada)
+    const _hadCtl=!!navigator.serviceWorker.controller;let _recargo=false;
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!_hadCtl||_recargo)return;_recargo=true;try{if(document.querySelector('.modal-overlay.open,.modal.open'))return;}catch(e){}location.reload();});
     navigator.serviceWorker.register('/sw-puntoventa.js')
+      .then(r=>{try{r.update();}catch(e){}})
       .catch(e => console.warn('SW:', e));
   }
 async function exportarCSV() {
