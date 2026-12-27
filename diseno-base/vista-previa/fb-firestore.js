@@ -1,5 +1,5 @@
 // Vista previa del diseño: base de datos simulada EN MEMORIA, con datos de ejemplo. No lee ni escribe nada real.
-import SEED from './datos-ejemplo.js';
+import SEED from './datos-ejemplo.js?v=3';
 export class Timestamp{constructor(ms){this._ms=ms;this.seconds=Math.floor(ms/1000);this.nanoseconds=0;}
   toMillis(){return this._ms;} toDate(){return new Date(this._ms);} static now(){return new Timestamp(Date.now());}
   static fromDate(d){return new Timestamp(d.getTime());} static fromMillis(m){return new Timestamp(m);}}
