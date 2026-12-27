@@ -621,10 +621,12 @@ var __rtPWA = (function() {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,600;112,700;112,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style id="raventechs-base">
+/* Números con ceros comunes (Archivo) dentro del texto; el resto de las letras en Atkinson */
+@font-face{font-family:"RT Cifras";src:url("/fuentes/rt-cifras.woff2") format("woff2");font-weight:100 900;font-stretch:62.5% 125%;font-display:swap;unicode-range:U+30-39}
 :root{
   --rt-acc:#2A5BDB;--rt-on:#FFFFFF;
   --rt-bg:#EEF1F5;--rt-surf:#FFFFFF;--rt-surf2:#E3E8EF;--rt-line:#C9D1DD;--rt-text:#141A23;--rt-mute:#566173;
-  --rt-head:'Archivo','Atkinson Hyperlegible',system-ui,sans-serif;--rt-body:'Atkinson Hyperlegible',system-ui,sans-serif;
+  --rt-head:'Archivo','Atkinson Hyperlegible',system-ui,sans-serif;--rt-body:'RT Cifras','Atkinson Hyperlegible',system-ui,sans-serif;
   --rt-edge:color-mix(in srgb,var(--rt-acc) 72%,#000);--rt-drop:color-mix(in srgb,var(--rt-acc) 55%,#000);
   --rt-soft:color-mix(in srgb,var(--rt-acc) 13%,var(--rt-surf));
   --bg:var(--rt-bg);--surface:var(--rt-surf);--surface2:var(--rt-surf2);--border:var(--rt-line);--text:var(--rt-text);--muted:var(--rt-mute);
@@ -694,7 +696,7 @@ html[data-theme="dark"] .auth-card,html[data-theme="dark"] .pending-card,html[da
 /* Tarjetas planas */
 .kpi-card,.cierre-card,.venta-row,.emp-row,.negocio-card,.admin-card,.fd-row,.vd-res,.emp-form-card,.pasos-card,.invite-section,
 [class*="venta-actual"],[class*="total-section"],[id*="ventaActual"],.producto-card,.product-card,[class*="prod-card"],[class*="item-card"]{
-  background:var(--rt-surf);border:1px solid var(--rt-line)!important;border-radius:14px!important;box-shadow:none!important}
+  background:var(--rt-surf);border-color:var(--rt-line);border-radius:14px!important;box-shadow:none!important}
 .pasos-card{border-left:4px solid var(--rt-acc)!important}
 .negocio-card:hover{transform:none;border-color:var(--rt-acc)!important}
 .neg-stat{background:var(--rt-surf2)}
