@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PuntoVenta">
-<!-- PuntoVenta v3.17 — 2026-12-04 — La carga de ventas/gastos ya no se corta si falta un índice de Firestore (sin esto no se veían ni clientes ni ventas) y la app se actualiza sola al salir una versión nueva. v3.16 — 2026-12-02 — ARREGLO: la lista de clientes «En cuenta» ya no depende de un índice de Firestore (el cliente se guardaba pero no aparecía); si falla la lectura ahora avisa con el motivo. v3.9 — 2026-11-09 — PLUS: Catálogo con stock y alertas (productos dentro del negocio, venta tocando productos, aviso de faltantes) y Tablero del dueño; ambos se activan con botones en el menú admin; cuentas anteriores y pruebas de 14 días los ven. v3.0 — 2026-11-08 — PLAN BÁSICO/AVANZADA: cuentas nuevas arrancan en Básica (Vender, Ventas, En cuenta, Gastos, Caja); Avanzada se activa desde el menú admin. Formas de pago nuevas: Transferencia, Fiado y pago mixto. Fiado = cuenta corriente por cliente (deuda, cobros parciales, aviso por WhatsApp). Prueba de 14 días nueva (demoHasta, sin bloqueo) solo para cuentas nuevas. ARREGLO: la fecha del día usaba hora UTC (ventas de las 21 a 24 hs quedaban en el día siguiente); ahora hora de Argentina. Los empleados ya no se bloquean por la prueba. v2.2 — 2026-10-26 — BACKUP ARREGLADO: el botón no funcionaba (la función no era visible desde la pantalla) y el automático no guardaba nada. v2.1 — 2026-07-02 — P1+P3+P5 ROBUSTEZ -->
+<!-- PuntoVenta v3.18 — 2026-12-27 — DISEÑO BASE RAVENTECHS: letras, colores, botones tipo tecla, tarjetas planas y gráfico de barras nuevo; claro y oscuro siguen al teléfono hasta que se elige con el botón. Solo cambia el aspecto, nada de los datos. v3.17 — 2026-12-04 — La carga de ventas/gastos ya no se corta si falta un índice de Firestore (sin esto no se veían ni clientes ni ventas) y la app se actualiza sola al salir una versión nueva. v3.16 — 2026-12-02 — ARREGLO: la lista de clientes «En cuenta» ya no depende de un índice de Firestore (el cliente se guardaba pero no aparecía); si falla la lectura ahora avisa con el motivo. v3.9 — 2026-11-09 — PLUS: Catálogo con stock y alertas (productos dentro del negocio, venta tocando productos, aviso de faltantes) y Tablero del dueño; ambos se activan con botones en el menú admin; cuentas anteriores y pruebas de 14 días los ven. v3.0 — 2026-11-08 — PLAN BÁSICO/AVANZADA: cuentas nuevas arrancan en Básica (Vender, Ventas, En cuenta, Gastos, Caja); Avanzada se activa desde el menú admin. Formas de pago nuevas: Transferencia, Fiado y pago mixto. Fiado = cuenta corriente por cliente (deuda, cobros parciales, aviso por WhatsApp). Prueba de 14 días nueva (demoHasta, sin bloqueo) solo para cuentas nuevas. ARREGLO: la fecha del día usaba hora UTC (ventas de las 21 a 24 hs quedaban en el día siguiente); ahora hora de Argentina. Los empleados ya no se bloquean por la prueba. v2.2 — 2026-10-26 — BACKUP ARREGLADO: el botón no funcionaba (la función no era visible desde la pantalla) y el automático no guardaba nada. v2.1 — 2026-07-02 — P1+P3+P5 ROBUSTEZ -->
 <title>PuntoVenta</title>
 <meta name="theme-color" content="#F27B13">
 <meta name="mobile-web-app-capable" content="yes">
@@ -613,6 +613,129 @@ var __rtPWA = (function() {
 </script>
 <script>/* Carteles al mostrar la app: «Prueba gratis» se oculta SOLO en la pantalla dividida (?muestra=1); «Modo demo» se oculta también al entrar desde vendedores (?vend=1, queda para la pestaña) */
 (function(){try{var q=new URLSearchParams(location.search),m=q.get('muestra')==='1';if(q.get('vend')==='1')sessionStorage.setItem('rt_vend','1');var v=m||sessionStorage.getItem('rt_vend')==='1',c='';if(m)c+='#demo-banner{display:none!important}';if(!c)return;var s=document.createElement('style');s.textContent=c;document.head.appendChild(s);}catch(e){}})();</script>
+<!-- RavenTechs · Diseño base v1 (2026-12-27): solo aspecto. Letras, colores, botones y tarjetas. No cambia nada de los datos. -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,600;112,700;112,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style id="raventechs-base">
+/* Números con ceros comunes (Archivo) dentro del texto; el resto de las letras en Atkinson */
+@font-face{font-family:"RT Cifras";src:url("/fuentes/rt-cifras.woff2") format("woff2");font-weight:100 900;font-stretch:62.5% 125%;font-display:swap;unicode-range:U+30-39}
+:root{
+  --rt-acc:#2A5BDB;--rt-on:#FFFFFF;
+  --rt-bg:#EEF1F5;--rt-surf:#FFFFFF;--rt-surf2:#E3E8EF;--rt-line:#C9D1DD;--rt-text:#141A23;--rt-mute:#566173;
+  --rt-head:'Archivo','Atkinson Hyperlegible',system-ui,sans-serif;--rt-body:'RT Cifras','Atkinson Hyperlegible',system-ui,sans-serif;
+  --rt-edge:color-mix(in srgb,var(--rt-acc) 72%,#000);--rt-drop:color-mix(in srgb,var(--rt-acc) 55%,#000);
+  --rt-soft:color-mix(in srgb,var(--rt-acc) 13%,var(--rt-surf));
+  --bg:var(--rt-bg);--surface:var(--rt-surf);--surface2:var(--rt-surf2);--border:var(--rt-line);--text:var(--rt-text);--muted:var(--rt-mute);
+  --navy:var(--rt-text);--navy3:#000;--blue:var(--rt-acc);--blue-dark:var(--rt-edge);--gold:var(--rt-acc);--gold2:var(--rt-drop);
+  --shadow:none;--shadow-md:0 8px 24px rgba(20,26,35,.12);--font:var(--rt-body);--radius:14px;--radius-sm:12px;
+  color-scheme:light;
+}
+html[data-theme="dark"]{
+  --rt-acc:#6B95FF;--rt-on:#0C1633;
+  --rt-bg:#12161D;--rt-surf:#1B212B;--rt-surf2:#252C38;--rt-line:#333C4A;--rt-text:#EDF0F5;--rt-mute:#9AA3B2;
+  --bg:var(--rt-bg);--surface:var(--rt-surf);--surface2:var(--rt-surf2);--border:var(--rt-line);--text:var(--rt-text);--muted:var(--rt-mute);
+  --navy:var(--rt-text);--navy3:#000;--blue:var(--rt-acc);--gold:var(--rt-acc);
+  --shadow:none;--shadow-md:0 8px 24px rgba(0,0,0,.45);
+  color-scheme:dark;
+}
+/* Letras */
+html,body,input,button,select,textarea{font-family:var(--rt-body)!important}
+.topbar-title,.sec-title,.cierre-title,.modal-title,.pin-modal-title,.auth-title,.brand-name,.sb-brand-name,.emp-header-brand,.admin-header-title,
+.kpi-value,.venta-importe,.emp-total-val,.neg-nombre,.neg-stat-val,.fd-saldo,.cierre-val,.vd-res b,.demo-title,.pending-title,.invite-card-negocio,
+.emp-form-title,.empty-msg,.importe-input,h1,h2,h3,.logo-text,.app-title,#totalDisplay,[id*="total"],.total-amount{
+  font-family:var(--rt-head)!important;font-stretch:112%;letter-spacing:-.01em}
+.kpi-value,.venta-importe,.emp-total-val,.cierre-val,.fd-saldo,.neg-stat-val{font-variant-numeric:tabular-nums}
+.field label,.sb-section,.invite-section-title{text-transform:none!important;letter-spacing:0!important;font-size:13px!important}
+/* Fondos de entrada: sin degradé, con el fondo de la familia */
+#screen-login.active,#screen-pending.active,#screen-invite.active,#demo-wall{background:var(--rt-bg)!important}
+#screen-login.active{flex-direction:column}
+#screen-login.active::after{content:"Hecho por RavenTechs";display:flex;align-items:center;gap:8px;margin-top:18px;padding-left:24px;min-height:20px;
+  font:600 12px var(--rt-head);font-stretch:112%;color:var(--rt-mute);
+  background:no-repeat left center/18px 18px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23768194' d='M6 30 L18 14 Q24 7 32 10 L44 14 L33 18 Q36 26 30 33 L22 41 L20 33 L10 36 Z'/%3E%3C/svg%3E")}
+.auth-card,.pending-card,.invite-card,.demo-card{background:var(--rt-surf)!important;border:1px solid var(--rt-line);border-radius:18px!important;box-shadow:0 1px 0 var(--rt-line),0 18px 40px rgba(20,26,35,.10)!important}
+html[data-theme="dark"] .auth-card,html[data-theme="dark"] .pending-card,html[data-theme="dark"] .invite-card,html[data-theme="dark"] .demo-card{box-shadow:0 18px 40px rgba(0,0,0,.45)!important}
+.brand-icon,.sb-brand-icon{background:var(--rt-acc)!important;color:var(--rt-on);border-radius:12px!important;box-shadow:0 3px 0 var(--rt-drop)}
+.brand-name,.sb-brand-name,.emp-header-brand{color:var(--rt-text)!important}
+.brand-name span,.sb-brand-name span,.emp-header-brand span{color:var(--rt-acc)!important}
+.auth-title,.pending-title,.role-opt-label{color:var(--rt-text)!important}
+.role-opt.active{border-color:var(--rt-acc)!important;background:var(--rt-soft)!important}
+/* Campos */
+.field input,.field select,.importe-input,.desc-input,.vd-sel,input,select,textarea{border-radius:12px!important}
+.field input,.field select,.importe-input,.desc-input,.vd-sel{background:var(--rt-surf)!important;border:1.5px solid var(--rt-line)!important;color:var(--rt-text)}
+.field input:focus,.field select:focus,.importe-input:focus,.desc-input:focus,.vd-sel:focus{border-color:var(--rt-acc)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--rt-acc) 22%,transparent)}
+/* Botón principal tipo tecla */
+.btn-primary:not(#btn-google),.btn-save,.btn-venta,.btn-copy-link,.btn-demo-email,.btn-sm.gold,.depto-chip.active,.btn-tomate,[class*="btn-cobrar"],[class*="btn-rojo"]{
+  background:var(--rt-acc)!important;color:var(--rt-on)!important;border:1.5px solid var(--rt-edge)!important;
+  box-shadow:0 3px 0 var(--rt-drop)!important;border-radius:12px!important;font-family:var(--rt-head)!important;font-stretch:112%;font-weight:700!important;letter-spacing:0!important;
+  min-height:44px;transition:transform .08s ease,box-shadow .08s ease!important}
+.btn-sm.gold,.depto-chip.active{min-height:36px}
+.btn-primary:not(#btn-google):active,.btn-save:active,.btn-venta:active,.btn-copy-link:active,.btn-demo-email:active,.btn-sm.gold:active,.btn-tomate:active{transform:translateY(2px)!important;box-shadow:0 1px 0 var(--rt-drop)!important}
+.btn-primary:disabled,.btn-save:disabled{opacity:.55;transform:none!important}
+/* Botón secundario */
+#btn-google,.btn-sm:not(.gold):not(.danger):not(.success),.btn-cancel,.btn-secondary,.btn-naranja,.pin-btn,.depto-chip:not(.active),.sb-btn{
+  background:var(--rt-surf)!important;color:var(--rt-text)!important;border:1.5px solid var(--rt-line)!important;box-shadow:0 3px 0 var(--rt-line)!important;
+  border-radius:12px!important;font-weight:700!important;transition:transform .08s ease,box-shadow .08s ease!important}
+#btn-google{min-height:46px}
+.btn-sm.danger,.btn-sm.success{border-radius:12px!important;font-weight:700!important;box-shadow:0 3px 0 currentColor!important;border-width:1.5px!important}
+#btn-google:active,.btn-sm:active,.btn-cancel:active,.btn-secondary:active,.pin-btn:active,.depto-chip:active,.sb-btn:active{transform:translateY(2px)!important;box-shadow:0 1px 0 var(--rt-line)!important}
+.btn-sm:hover{border-color:var(--rt-acc)!important}
+.pin-btn:active{background:var(--rt-acc)!important;color:var(--rt-on)!important}
+.pin-dot.filled{background:var(--rt-acc)}
+.btn-metodo,[id*="metodo"],[id*="efectivo"],[id*="debito"],button[class*="metodo"],button[class*="pago"]{box-shadow:0 3px 0 var(--rt-line)!important;border-radius:12px!important}
+/* Medios de pago */
+.medio-opt{background:var(--rt-surf)!important;border:1.5px solid var(--rt-line)!important;border-radius:12px!important;box-shadow:0 3px 0 var(--rt-line);transition:transform .08s ease}
+.medio-opt:active{transform:translateY(2px);box-shadow:0 1px 0 var(--rt-line)}
+.medio-opt[class*="sel-"]{border-width:2px!important;box-shadow:0 3px 0 currentColor}
+.medio-opt.sel-efectivo{color:var(--green)}.medio-opt.sel-mp{color:var(--mp)}.medio-opt.sel-debito{color:var(--rt-acc);background:var(--rt-soft)!important}
+.medio-opt.sel-credito{color:#a855f7}.medio-opt.sel-transferencia{color:#0891b2}.medio-opt.sel-fiado{color:var(--warn)}
+.medio-opt[class*="sel-"] .medio-opt-label{color:var(--rt-text)}
+/* Tarjetas planas */
+.kpi-card,.cierre-card,.venta-row,.emp-row,.negocio-card,.admin-card,.fd-row,.vd-res,.emp-form-card,.pasos-card,.invite-section,
+[class*="venta-actual"],[class*="total-section"],[id*="ventaActual"],.producto-card,.product-card,[class*="prod-card"],[class*="item-card"]{
+  background:var(--rt-surf);border-color:var(--rt-line);border-radius:14px!important;box-shadow:none!important}
+.pasos-card{border-left:4px solid var(--rt-acc)!important}
+.negocio-card:hover{transform:none;border-color:var(--rt-acc)!important}
+.neg-stat{background:var(--rt-surf2)}
+.kpi-value{font-weight:800;letter-spacing:-.02em}
+.kpi-badge.info,.tag-debito,.venta-medio-icon.debito{background:var(--rt-soft)!important;color:var(--rt-acc)}
+.cierre-total .cierre-val,html[data-theme="dark"] .cierre-total .cierre-val{color:var(--rt-acc)!important}
+/* Barra lateral y cabeceras: misma superficie que las tarjetas */
+.sidebar,html[data-theme="dark"] .sidebar{background:var(--rt-surf)!important;border-right:1px solid var(--rt-line)}
+.sb-section{color:var(--rt-mute)!important}
+.nav-item{color:var(--rt-mute)!important;border-radius:12px!important;font-weight:700!important}
+.nav-item:hover{background:var(--rt-surf2)!important;color:var(--rt-text)!important}
+.nav-item.active{background:var(--rt-soft)!important;color:var(--rt-acc)!important;box-shadow:inset 3px 0 0 var(--rt-acc)}
+.sb-bottom{border-top-color:var(--rt-line)!important}
+.sb-user-name{color:var(--rt-text)!important}.sb-user-role{color:var(--rt-mute)!important}
+.avatar,.emp-avatar{background:var(--rt-acc)!important;color:var(--rt-on)!important}
+.topbar{background:color-mix(in srgb,var(--rt-surf) 92%,transparent)!important;backdrop-filter:blur(8px);border-bottom:1px solid var(--rt-line)!important;box-shadow:none!important}
+.emp-header,html[data-theme="dark"] .emp-header{background:var(--rt-surf)!important;border-bottom:1px solid var(--rt-line);box-shadow:none!important}
+.emp-neg-tag{background:var(--rt-soft)!important;color:var(--rt-acc)!important}
+.emp-icon-btn{color:var(--rt-mute)!important}
+.emp-total-card,html[data-theme="dark"] .emp-total-card{background:var(--rt-surf)!important;border:1px solid var(--rt-line);border-top:4px solid var(--rt-acc);border-radius:14px!important}
+.emp-total-label{color:var(--rt-mute)!important}
+.emp-total-val{color:var(--rt-text)!important;font-weight:800!important}
+.mob-nav,html[data-theme="dark"] .mob-nav{background:var(--rt-surf)!important;border-top:1px solid var(--rt-line)!important}
+.mob-item{color:var(--rt-mute)!important;font-weight:700!important}
+.mob-item.active{color:var(--rt-acc)!important}
+.mob-item.active::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:var(--rt-acc)}
+header,.app-header,[class*="header"]{box-shadow:none!important}
+.modal,.pin-modal{background:var(--rt-surf)!important;border:1px solid var(--rt-line)}
+.modal-close,.pin-close{background:var(--rt-surf2)!important;color:var(--rt-text)!important}
+.toast,[class*="toast"]:not(#toast-wrap),html[data-theme="dark"] .toast{background:var(--rt-text)!important;color:var(--rt-bg)!important;border:none!important;border-radius:12px!important}
+.toast.err{background:var(--red)!important;color:#fff!important}.toast.green{background:var(--green)!important;color:#fff!important}
+.spinner{border-top-color:var(--rt-acc)!important}
+#demo-banner{border-bottom:1px solid var(--rt-line)}
+:focus-visible{outline:2px solid var(--rt-acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* Crédito: el violeta claro fijo se ve blanco en oscuro */
+html[data-theme="dark"] .venta-medio-icon.credito,html[data-theme="dark"] .tag-credito,html[data-theme="dark"] .medio-opt.sel-credito,html[data-theme="dark"] .kpi-badge[style*="f3e8ff"]{background:rgba(168,85,247,.16)!important}
+html[data-theme="dark"] .kpi-badge[style*="fee2e2"]{background:rgba(239,68,68,.16)!important}
+html[data-theme="dark"] .venta-medio-icon.debito,html[data-theme="dark"] .tag-debito,html[data-theme="dark"] .medio-opt.sel-debito{background:rgba(107,149,255,.16)!important}
+html[data-theme="dark"] .venta-medio-icon.transferencia,html[data-theme="dark"] .tag-transferencia,html[data-theme="dark"] .medio-opt.sel-transferencia{background:rgba(8,145,178,.18)!important}
+</style>
+
 </head>
 <body>
 <div id="offlineBanner" style="display:none;background:#7c3200;color:#ffd9b3;font-size:0.8rem;font-weight:600;text-align:center;padding:6px 12px;">Sin conexion - registros guardados localmente</div>
@@ -1080,8 +1203,8 @@ let isRegister=false, modoSelected="single"; // single | multi
 let modoNegocio="multi"; // se setea tras login según userDoc.modo
 let logoTaps=0, logoTimer=null, pinBuf="";
 let unsubEmpVentas=null;
-function initTheme(){applyTheme(localStorage.getItem('pv-theme')||'light');}
-function applyTheme(t){
+function initTheme(){let g=null;try{g=localStorage.getItem('pv-theme');}catch(e){}const mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;applyTheme(g||(mq&&mq.matches?'dark':'light'),!!g);if(mq&&mq.addEventListener)mq.addEventListener('change',e=>{let s=null;try{s=localStorage.getItem('pv-theme');}catch(x){}if(!s)applyTheme(e.matches?'dark':'light',false);});}
+function applyTheme(t,guardar=true){
   document.documentElement.setAttribute('data-theme',t);
   const dark=t==='dark';
   const sb=document.getElementById('btn-theme');
@@ -1090,7 +1213,8 @@ function applyTheme(t){
   if(sb)sb.textContent=dark?'🌞 Modo claro':'🌙 Modo oscuro';
   if(eb)eb.textContent=dark?'🌞':'🌙';
   if(mb)mb.textContent=dark?'🌞 Modo claro':'🌙 Modo oscuro';
-  localStorage.setItem('pv-theme',t);
+  if(guardar){try{localStorage.setItem('pv-theme',t);}catch(e){}}
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m=>m.setAttribute('content',dark?'#12161D':'#EEF1F5'));
 }
 function toggleTheme(){applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');}
 initTheme();
@@ -1885,11 +2009,17 @@ function statsRango(V,G,negId,desde,hasta){
 }
 function pct(a,b){return b?Math.round((a-b)/b*100):null;}
 function barrasSVG(vals,labels,hoyIdx){
-  const W=320,H=130,top=18,bot=22,max=Math.max(...vals,1),bw=W/vals.length;
-  return`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="Ventas de los últimos días">`+vals.map((v,i)=>{
-    const h=Math.max(v?3:0,Math.round((H-top-bot)*v/max)),x=i*bw+bw*0.18,w=bw*0.64,y=H-bot-h;
-    return`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${i===hoyIdx?'var(--gold)':'var(--blue)'}" opacity="${i===hoyIdx?1:.85}"/><text x="${x+w/2}" y="${y-4}" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--text)">${v?fmtK(v):''}</text><text x="${x+w/2}" y="${H-6}" text-anchor="middle" font-size="10" fill="var(--muted)">${labels[i]}</text>`;
-  }).join('')+`</svg>`;
+  // Diseño base RavenTechs: líneas de guía suaves, barra de hoy en el color de la app, el resto en gris con borde, puntas redondeadas arriba
+  const W=320,H=140,top=20,bot=24,max=Math.max(...vals,1),bw=W/vals.length,alto=H-top-bot;
+  const guias=[0.25,0.5,0.75,1].map(p=>{const y=(H-bot-alto*p).toFixed(1);return`<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="var(--border)" stroke-width="1" stroke-dasharray="2 4" opacity=".7"/>`;}).join('');
+  const barras=vals.map((v,i)=>{
+    const h=Math.max(v?4:0,Math.round(alto*v/max)),w=bw*0.62,x=i*bw+(bw-w)/2,y=H-bot-h,r=Math.min(6,w/2,h),hoyB=i===hoyIdx;
+    const d=h?`M${x},${H-bot} L${x},${y+r} Q${x},${y} ${x+r},${y} L${x+w-r},${y} Q${x+w},${y} ${x+w},${y+r} L${x+w},${H-bot} Z`:'';
+    return(d?`<path d="${d}" fill="${hoyB?'var(--gold)':'var(--surface2)'}" stroke="${hoyB?'none':'var(--border)'}" stroke-width="1"/>`:'')
+      +`<text x="${x+w/2}" y="${y-5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${hoyB?'var(--text)':'var(--muted)'}" style="font-family:var(--rt-head,inherit);font-stretch:112%">${v?fmtK(v):''}</text>`
+      +`<text x="${x+w/2}" y="${H-7}" text-anchor="middle" font-size="10" font-weight="${hoyB?700:400}" fill="${hoyB?'var(--text)':'var(--muted)'}">${labels[i]}</text>`;
+  }).join('');
+  return`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="Ventas de los últimos días">${guias}<line x1="0" x2="${W}" y1="${H-bot}" y2="${H-bot}" stroke="var(--border)" stroke-width="1.5"/>${barras}</svg>`;
 }
 const COL_MEDIO={efectivo:'#16a34a',mp:'#009ee3',debito:'#1d4ed8',credito:'#a855f7',transferencia:'#0891b2'};
 function tortaHTML(list){
