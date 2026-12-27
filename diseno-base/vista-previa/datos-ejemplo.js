@@ -20,7 +20,7 @@ const gastos={};
 [[0,'Proveedor bebidas',18500],[0,'Bolsas',2400],[1,'Luz',31200],[3,'Proveedor golosinas',22700]].forEach(([d,t,i],k)=>{gastos['g'+k]={ownerUid:'demo',negocioId:'n1',descripcion:t,importe:i,categoria:'Proveedores',fecha:f(new Date(now-d*DIA)),createdAt:ts(now-d*DIA-3600000)};});
 export default {
   usuarios:{
-    demo:{uid:'demo',email:'kiosco.sanmartin@gmail.com',rol:'owner',modo:'multi',plan:'avanzada',banned:false,status:'active',features:{limiteNegocios:3,catalogo:true,tablero:true},createdAt:ts(now-90*DIA)},
+    demo:{uid:'demo',email:'kiosco.sanmartin@gmail.com',rol:'owner',modo:'multi',plan:'avanzada',banned:false,status:'activo',features:{limiteNegocios:3,catalogo:true,tablero:true},createdAt:ts(now-90*DIA)},
     emp1:{uid:'emp1',email:'caja.martina@gmail.com',rol:'employee',estado:'aprobado',negocioId:'n1',ownerUid:'demo',nombre:'Martina'}
   },
   negocios:{
