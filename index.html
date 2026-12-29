@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PuntoVenta">
-<!-- PuntoVenta v3.18 — 2026-12-27 — DISEÑO BASE RAVENTECHS: letras, colores, botones tipo tecla, tarjetas planas y gráfico de barras nuevo; claro y oscuro siguen al teléfono hasta que se elige con el botón. Solo cambia el aspecto, nada de los datos. v3.17 — 2026-12-04 — La carga de ventas/gastos ya no se corta si falta un índice de Firestore (sin esto no se veían ni clientes ni ventas) y la app se actualiza sola al salir una versión nueva. v3.16 — 2026-12-02 — ARREGLO: la lista de clientes «En cuenta» ya no depende de un índice de Firestore (el cliente se guardaba pero no aparecía); si falla la lectura ahora avisa con el motivo. v3.9 — 2026-11-09 — PLUS: Catálogo con stock y alertas (productos dentro del negocio, venta tocando productos, aviso de faltantes) y Tablero del dueño; ambos se activan con botones en el menú admin; cuentas anteriores y pruebas de 14 días los ven. v3.0 — 2026-11-08 — PLAN BÁSICO/AVANZADA: cuentas nuevas arrancan en Básica (Vender, Ventas, En cuenta, Gastos, Caja); Avanzada se activa desde el menú admin. Formas de pago nuevas: Transferencia, Fiado y pago mixto. Fiado = cuenta corriente por cliente (deuda, cobros parciales, aviso por WhatsApp). Prueba de 14 días nueva (demoHasta, sin bloqueo) solo para cuentas nuevas. ARREGLO: la fecha del día usaba hora UTC (ventas de las 21 a 24 hs quedaban en el día siguiente); ahora hora de Argentina. Los empleados ya no se bloquean por la prueba. v2.2 — 2026-10-26 — BACKUP ARREGLADO: el botón no funcionaba (la función no era visible desde la pantalla) y el automático no guardaba nada. v2.1 — 2026-07-02 — P1+P3+P5 ROBUSTEZ -->
+<!-- PuntoVenta v3.19 — 2026-12-29 — TEMA POR RUBRO (paleta, fondo con dibujos suaves, íconos en los atajos y encabezado según el rubro: Fiambrería, Ferretería, Verdulería, etc.; solo aspecto) y TABLERO DEL DUEÑO EN VIVO (se actualiza solo con cada venta nueva, total por sucursal en vivo y período a elegir: 7 días, 30 días, este mes, mes anterior). No toca datos ni reglas. v3.18 — 2026-12-27 — DISEÑO BASE RAVENTECHS: letras, colores, botones tipo tecla, tarjetas planas y gráfico de barras nuevo; claro y oscuro siguen al teléfono hasta que se elige con el botón. Solo cambia el aspecto, nada de los datos. v3.17 — 2026-12-04 — La carga de ventas/gastos ya no se corta si falta un índice de Firestore (sin esto no se veían ni clientes ni ventas) y la app se actualiza sola al salir una versión nueva. v3.16 — 2026-12-02 — ARREGLO: la lista de clientes «En cuenta» ya no depende de un índice de Firestore (el cliente se guardaba pero no aparecía); si falla la lectura ahora avisa con el motivo. v3.9 — 2026-11-09 — PLUS: Catálogo con stock y alertas (productos dentro del negocio, venta tocando productos, aviso de faltantes) y Tablero del dueño; ambos se activan con botones en el menú admin; cuentas anteriores y pruebas de 14 días los ven. v3.0 — 2026-11-08 — PLAN BÁSICO/AVANZADA: cuentas nuevas arrancan en Básica (Vender, Ventas, En cuenta, Gastos, Caja); Avanzada se activa desde el menú admin. Formas de pago nuevas: Transferencia, Fiado y pago mixto. Fiado = cuenta corriente por cliente (deuda, cobros parciales, aviso por WhatsApp). Prueba de 14 días nueva (demoHasta, sin bloqueo) solo para cuentas nuevas. ARREGLO: la fecha del día usaba hora UTC (ventas de las 21 a 24 hs quedaban en el día siguiente); ahora hora de Argentina. Los empleados ya no se bloquean por la prueba. v2.2 — 2026-10-26 — BACKUP ARREGLADO: el botón no funcionaba (la función no era visible desde la pantalla) y el automático no guardaba nada. v2.1 — 2026-07-02 — P1+P3+P5 ROBUSTEZ -->
 <title>PuntoVenta</title>
 <meta name="theme-color" content="#F27B13">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1588,6 +1588,7 @@ onAuthStateChanged(auth,async user=>{
       else{
         const negSnap=await getDoc(doc(db,'negocios',myDoc.negocioId));
         document.getElementById('emp-neg-name').textContent=negSnap.exists()?negSnap.data().nombre:'Negocio';
+        try{aplicarRubro(negSnap.exists()?negSnap.data().tipo:'');}catch(e){}   // v3.19: tema por rubro
         muestraAviso('suc','',{neg:myDoc.negocioId,uid:user.uid});   // muestrario: avisa quién es y en qué sucursal está
         showScreen('screen-employee');
         startEmpVentasListener();
@@ -1811,6 +1812,7 @@ async function loadOwnerData(fecha=null){
   const f=fecha||hoy();
   const negSnap=await getDocs(query(collection(db,'negocios'),where('ownerUid','==',me.uid)));
   negocios=negSnap.docs.map(d=>({id:d.id,...d.data()}));
+  try{aplicarRubro(negocios[0]&&negocios[0].tipo);}catch(e){}   // v3.19: tema por rubro
   try{const g=localStorage.getItem('pv_negventa_'+me.uid);if(g&&negocios.some(n=>n.id===g))negVentaId=g;}catch(e){}   // v3.11: recuerda la sucursal elegida para vender
   try{setTopTitle();}catch(e){}
   // v3.17: si Firestore pide un índice que falta, se lee sin orden y se ordena acá (antes se cortaba la carga y no se veían ni clientes ni ventas)
@@ -1882,6 +1884,40 @@ const RUBROS={
   'Farmacia':{icon:'💊',ej:'Perfumería, medicamento…',items:['Perfumería','Medicamento','Higiene','Vitaminas','Pañales']},
   'Otro':{icon:'🏬',ej:'Lo que vendiste',items:[]}};
 const rubroDe=n=>RUBROS[(n&&n.tipo)||'']||null;
+// v3.19 — TEMA POR RUBRO: paleta, fondo con dibujos suaves, íconos de atajos y encabezado según el rubro del negocio (solo aspecto; no toca datos)
+const TEMAS_RUBRO={
+  'Kiosco':{a:'#D9480F',d:'#FF9F6B',on:'#FFFFFF',don:'#2A0F02',e:['🍬','🥤','🍫','🍪','🍭'],at:['🥤','🚬','🍬','🍫','📱']},
+  'Almacén':{a:'#2B8A3E',d:'#8CE99A',on:'#FFFFFF',don:'#08210F',e:['🛒','🥫','🍝','🥛','🍞'],at:['🛒','🥛','🥤','🧴','🍞']},
+  'Fiambrería':{a:'#B3261E',d:'#FF8A7A',on:'#FFFFFF',don:'#2B0A07',e:['🧀','🥓','🌭','🥪','🫒'],at:['🍖','🧀','🥩','⚖️','🥪']},
+  'Verdulería':{a:'#2F9E44',d:'#8CE99A',on:'#FFFFFF',don:'#08210F',e:['🥦','🍅','🥕','🍌','🍎'],at:['🥬','🍎','🥔','🍅','📦']},
+  'Panadería':{a:'#A8620B',d:'#F6C26B',on:'#FFFFFF',don:'#2A1800',e:['🥖','🥐','🍞','🥨','🎂'],at:['🍞','🥐','🌙','🎂','🥪']},
+  'Bazar':{a:'#6D4AD8',d:'#B7A1FF',on:'#FFFFFF',don:'#140A33',e:['🍽️','🥄','🫖','🏺','🧺'],at:['🍽️','🍳','🧽','🎁','🧴']},
+  'Tienda de ropa':{a:'#C2255C',d:'#F783AC',on:'#FFFFFF',don:'#2B0613',e:['👕','👖','🧥','👗','🧢'],at:['👕','👖','👔','🧥','🧢']},
+  'Ferretería':{a:'#B86E00',d:'#FFB547',on:'#FFFFFF',don:'#251500',e:['🔧','🔨','🪛','🪚','🔩'],at:['🔩','🎨','🔨','💡','🚿']},
+  'Farmacia':{a:'#0B8F6B',d:'#63E6BE',on:'#FFFFFF',don:'#04201A',e:['💊','🩹','🧴','🌿','🩺'],at:['🧴','💊','🧼','🍊','🍼']}
+};
+function patronRubro(e,op){
+  const pos=[[14,48],[104,38],[58,112],[150,104],[22,164],[118,176]];
+  const t=pos.map((p,i)=>`<text x='${p[0]}' y='${p[1]}' font-size='30' transform='rotate(${(i%2?12:-12)} ${p[0]} ${p[1]})'>${e[i%e.length]}</text>`).join('');
+  const svg=`<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><g opacity='${op}'>${t}</g></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
+function aplicarRubro(tipo){
+  const h=document.documentElement,T=TEMAS_RUBRO[tipo||''];
+  let st=document.getElementById('rt-rubro');
+  if(!T){h.removeAttribute('data-rubro');if(st)st.textContent='';return;}
+  if(!st){st=document.createElement('style');st.id='rt-rubro';document.head.appendChild(st);}
+  h.setAttribute('data-rubro',tipo);
+  const sel='html[data-rubro] .main,html[data-rubro] #screen-employee.active';
+  st.textContent=
+    `html[data-rubro]{--rt-acc:${T.a};--rt-on:${T.on};--rt-bg:color-mix(in srgb,${T.a} 7%,#F3F1EC)}`+
+    `html[data-theme="dark"][data-rubro]{--rt-acc:${T.d};--rt-on:${T.don};--rt-bg:color-mix(in srgb,${T.d} 9%,#12161D)}`+
+    `${sel}{background-color:var(--rt-bg);background-image:${patronRubro(T.e,.10)};background-size:200px 200px}`+
+    `html[data-theme="dark"][data-rubro] .main,html[data-theme="dark"][data-rubro] #screen-employee.active{background-image:${patronRubro(T.e,.13)}}`+
+    `html[data-rubro] .page .cierre-card,html[data-rubro] .page .negocio-card,html[data-rubro] .emp-body .cierre-card{background-color:var(--rt-surf)}`;
+  const lg=document.getElementById('sidebar-logo');if(lg)lg.textContent=RUBROS[tipo].icon;
+  const el=document.getElementById('emp-logo');if(el)el.innerHTML=RUBROS[tipo].icon+' Punto<span>Venta</span>';
+}
 const opcionesRubros=sel=>Object.keys(RUBROS).map(t=>`<option value="${t}"${sel===t?' selected':''}>${RUBROS[t].icon} ${t}</option>`).join('');
 document.getElementById('neg-tipo').innerHTML=opcionesRubros('Kiosco');
 function preguntarRubro(){
@@ -1897,7 +1933,7 @@ function preguntarRubro(){
   document.body.appendChild(ov);
   ov.querySelectorAll('[data-rubro]').forEach(b=>b.addEventListener('click',async()=>{
     const t=b.dataset.rubro;
-    try{await updateDoc(doc(db,'negocios',n.id),{tipo:t,icon:RUBROS[t].icon});n.tipo=t;n.icon=RUBROS[t].icon;ov.remove();setTopTitle();if(currentPage==='vender')renderVender();toast('Listo: '+t,'green');}
+    try{await updateDoc(doc(db,'negocios',n.id),{tipo:t,icon:RUBROS[t].icon});n.tipo=t;n.icon=RUBROS[t].icon;ov.remove();try{aplicarRubro(t);}catch(e){}setTopTitle();if(currentPage==='vender')renderVender();toast('Listo: '+t,'green');}
     catch(e){toast('No se pudo guardar el rubro','err');}
   }));
   $id('rubro-luego').addEventListener('click',()=>{try{localStorage.setItem('pv_rubro_skip_'+me.uid,'1');}catch(e){}ov.remove();});
@@ -1908,6 +1944,8 @@ function setTopTitle(page){
   const pg=page||currentPage;
   const nombre=(negocios.length===1&&negocios[0].nombre&&String(negocios[0].nombre).trim())||'';
   const main=el.querySelector('.tt-main'),sub=el.querySelector('.tt-sub');
+  const multi=negocios.length>1&&negocios[0]&&TEMAS_RUBRO[negocios[0].tipo]&&negocios.every(n=>n.tipo===negocios[0].tipo);   // v3.19: varias sucursales del mismo rubro
+  if(multi){main.textContent=RUBROS[negocios[0].tipo].icon+' '+negocios[0].tipo;sub.textContent=negocios.length+' sucursales · PuntoVenta'+(PAGE_TITLES[pg]?' · '+PAGE_TITLES[pg]:'');return;}
   main.textContent=(nombre&&negocios[0].icon?negocios[0].icon+' ':'')+(nombre||'PuntoVenta');
   sub.textContent=(nombre?'PuntoVenta':'')+(nombre&&PAGE_TITLES[pg]?' · ':'')+(PAGE_TITLES[pg]||'');
 }
@@ -2065,8 +2103,22 @@ function frasesDelDia(V,G){
   if(deben>0){const top=cuentas.slice().sort((a,b)=>(b.saldo||0)-(a.saldo||0))[0];F.push(['📒',`Te deben <b>${fmtARS(deben)}</b> en total; el saldo más alto es de ${sanitizeHTML(top.nombre||'un cliente')} (${fmtARS(top.saldo||0)}).`]);}
   return F;
 }
-async function pintarAnalisis(){
-  _histCache={t:0,list:null};_gastosCache={t:0,list:null};   // al abrir el tablero siempre datos frescos
+let _periodoTab='7',_vivoUnsub=null,_vivoTimer=null,_vivoListo=false;
+// v3.19: el tablero se actualiza solo cuando entra una venta nueva de hoy (de cualquier sucursal o empleado)
+function tableroVivo(){
+  if(_vivoUnsub)return;
+  try{
+    _vivoListo=false;
+    _vivoUnsub=onSnapshot(query(collection(db,'ventas'),where('ownerUid','==',me.uid),where('fecha','==',hoy())),()=>{
+      if(!_vivoListo){_vivoListo=true;return;}   // la primera lectura es el estado actual
+      _histCache={t:0,list:null};
+      if(currentPage!=='dashboard'){try{_vivoUnsub();}catch(e){}_vivoUnsub=null;return;}
+      clearTimeout(_vivoTimer);_vivoTimer=setTimeout(()=>{if(currentPage==='dashboard')pintarAnalisis(true);},700);
+    },()=>{_vivoUnsub=null;});
+  }catch(e){_vivoUnsub=null;}
+}
+async function pintarAnalisis(rapido){
+  if(!rapido){_histCache={t:0,list:null};_gastosCache={t:0,list:null};}   // al abrir el tablero siempre datos frescos
   const a=document.getElementById('dash-auto'),g=document.getElementById('dash-graf');
   if(!a||!g)return;
   if(!tienePlus('tablero')){a.innerHTML=plusPromoHTML('tablero');g.innerHTML='';return;}
@@ -2075,14 +2127,37 @@ async function pintarAnalisis(){
   if(!document.getElementById('dash-auto'))return;   // cambió de pantalla mientras cargaba
   const F=frasesDelDia(V,G);
   a.innerHTML=`<div class="cierre-card" style="margin-bottom:16px;border-left:4px solid var(--gold)"><div class="cierre-title" style="margin-bottom:8px">✨ Lo importante de hoy${plusTagHTML('tablero')}</div>${F.map(([i,t])=>`<div style="display:flex;gap:10px;padding:7px 0;font-size:14px;color:var(--text);line-height:1.4"><span>${i}</span><span>${t}</span></div>`).join('')}</div>`;
-  const h=hoy(),dias=[];for(let i=6;i>=0;i--)dias.push(sumarDias(h,-i));
+  const h=hoy();
+  // v3.19: período elegible para el histórico
+  const per=_periodoTab;
+  let desde=sumarDias(h,-6),hasta=h,tit='últimos 7 días';
+  if(per==='30'){desde=sumarDias(h,-29);tit='últimos 30 días';}
+  else if(per==='mes'){desde=h.slice(0,8)+'01';tit='este mes';}
+  else if(per==='mesant'){const u=sumarDias(h.slice(0,8)+'01',-1);desde=u.slice(0,8)+'01';hasta=u;tit='mes anterior';}
+  const dias=[];for(let f=desde;f<=hasta;f=sumarDias(f,1))dias.push(f);
   const vals=dias.map(f=>statsRango(V,G,null,f,f).total);
-  const s7=statsRango(V,G,null,dias[0],h);
-  g.innerHTML=`<div class="cierre-card" style="margin-bottom:16px"><div class="cierre-title" style="margin-bottom:6px">📊 Ventas de los últimos 7 días</div><div style="font-size:12px;color:var(--muted);margin-bottom:8px">Total: ${fmtARS(s7.total)} · ${s7.cant} ventas</div>${barrasSVG(vals,dias.map(diaSem),6)}</div>
+  const sR=statsRango(V,G,null,desde,hasta);
+  const lab=dias.map((f,i)=>dias.length>12?((i%5===0||f===h)?String(+f.slice(8)):''):diaSem(f));
+  const hoyIdx=dias.indexOf(h);
+  const tabs=[['7','7 días'],['30','30 días'],['mes','Este mes'],['mesant','Mes anterior']].map(([k,t])=>`<button type="button" data-per="${k}" style="padding:8px 14px;border-radius:999px;border:1.5px solid ${k===per?'var(--gold)':'var(--border)'};background:${k===per?'var(--gold)':'var(--surface)'};color:${k===per?'var(--rt-on,#fff)':'var(--text)'};font-size:13px;font-weight:700;cursor:pointer">${t}</button>`).join('');
+  const hora=new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',timeZone:'America/Argentina/Buenos_Aires'});
+  const tiles=negocios.map(n=>{
+    const vn=V.filter(v=>v.negocioId===n.id&&v.fecha===h),st=statsRango(V,G,n.id,h,h);
+    const ult=vn.map(v=>v.createdAt?.toMillis?.()||0).sort((x,y)=>y-x)[0];
+    const uh=ult?new Date(ult).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',timeZone:'America/Argentina/Buenos_Aires'}):null;
+    return`<div data-ficha="${n.id}" style="background:var(--surface2);border-radius:12px;padding:12px;cursor:pointer"><div style="font-size:12px;color:var(--muted);margin-bottom:2px">${sanitizeHTML(n.icon||'🏪')} ${sanitizeHTML(n.nombre||'Sucursal')}</div><div style="font-size:20px;font-weight:800;color:var(--text)">${fmtARS(st.total)}</div><div style="font-size:11px;color:var(--muted)">${st.cant} venta${st.cant!==1?'s':''}${st.cant?(uh?' · última '+uh:''):' · sin ventas aún'}</div></div>`;
+  }).join('');
+  const totHoy=statsRango(V,G,null,h,h);
+  g.innerHTML=`<div class="cierre-card" style="margin-bottom:16px"><div class="cierre-title" style="margin-bottom:10px;display:flex;align-items:center;gap:8px"><span style="width:9px;height:9px;border-radius:50%;background:#16a34a;display:inline-block;box-shadow:0 0 0 4px rgba(22,163,74,.2)"></span>En vivo · hoy${negocios.length>1?' · total '+fmtARS(totHoy.total):''}<span style="font-size:11px;color:var(--muted);font-weight:400;margin-left:auto">actualizado ${hora}</span></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">${tiles}</div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">${tabs}</div>
+  <div class="cierre-card" style="margin-bottom:16px"><div class="cierre-title" style="margin-bottom:6px">📊 Ventas · ${tit}</div><div style="font-size:12px;color:var(--muted);margin-bottom:8px">Total: ${fmtARS(sR.total)} · ${sR.cant} ventas · gastos ${fmtARS(sR.gastos)}</div>${barrasSVG(vals,lab,hoyIdx)}</div>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:16px">
-    <div class="cierre-card"><div class="cierre-title" style="margin-bottom:10px">💳 Cómo te pagan (7 días)</div>${tortaHTML(s7.vv)}</div>
-    ${negocios.length>1?`<div class="cierre-card"><div class="cierre-title" style="margin-bottom:10px">🏪 Comparativa entre sucursales (7 días)</div>${comparativaHTML(V,G,dias[0],h)}</div>`:''}
+    <div class="cierre-card"><div class="cierre-title" style="margin-bottom:10px">💳 Cómo te pagan (${tit})</div>${tortaHTML(sR.vv)}</div>
+    ${negocios.length>1?`<div class="cierre-card"><div class="cierre-title" style="margin-bottom:10px">🏪 Comparativa entre sucursales (${tit})</div>${comparativaHTML(V,G,desde,hasta)}</div>`:''}
   </div>`;
+  g.querySelectorAll('[data-per]').forEach(b=>b.addEventListener('click',()=>{_periodoTab=b.dataset.per;pintarAnalisis(true);}));
+  g.querySelectorAll('[data-ficha]').forEach(b=>b.addEventListener('click',()=>abrirFichaNegocio(b.dataset.ficha)));
+  tableroVivo();
 }
 function ensureFicha(){
   let o=document.getElementById('modal-ficha-neg');
@@ -3272,7 +3347,8 @@ function renderVender(){
   if(!esBasico()) renderChipsDeptos();
   if(!esBasico()&&departamentos.every((d,i)=>d===DEPTOS_DEFAULT[i])){   // los de fábrica («Departamento 1…») no ayudan: se usan los atajos del rubro
     const it=(rubroDe(negocios[0])||{}).items||[];
-    $id('depto-chips-vender').innerHTML=it.map(t=>`<button type="button" class="depto-chip" data-atajo="${sanitizeHTML(t)}">${sanitizeHTML(t)}</button>`).join('');
+    const _at=(TEMAS_RUBRO[(negocios[0]||{}).tipo]||{}).at||[];
+    $id('depto-chips-vender').innerHTML=it.map((t,i)=>`<button type="button" class="depto-chip" data-atajo="${sanitizeHTML(t)}">${_at[i]?_at[i]+' ':''}${sanitizeHTML(t)}</button>`).join('');
     $id('depto-chips-vender').querySelectorAll('[data-atajo]').forEach(b=>b.addEventListener('click',()=>{const i=$id('vd-desc');i.value=b.dataset.atajo;i.focus();}));
   }
 }
