@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PuntoVenta · Demo por rubro</title>
+<meta name="theme-color" content="#141A23">
+<link rel="icon" href="icon-192.png">
+<meta name="robots" content="noindex">
+<!-- PuntoVenta demo v1.0 (2026-12-29) — DEMO POR RUBRO: muestra el look de cada rubro como dueño o como sucursal con datos de ejemplo.
+     No usa Firebase, no guarda nada, no lee datos reales. Los rubros y temas se leen de index.html (una sola fuente, sin duplicar). -->
+<style>
+:root{--acc:#2A5BDB;--on:#fff;--bg:#EEF1F5;--surf:#fff;--line:#d5dbe5;--tx:#141A23;--mu:#566173;--ink:#141A23}
+@media(prefers-color-scheme:dark){:root{--bg:#121417;--surf:#1d2127;--line:#2f353e;--tx:#EEF1F5;--mu:#9aa5b5}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--tx)}
+button,select{font-family:inherit}
+.bar{position:sticky;top:0;z-index:5;background:#141A23;color:#fff;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:8px}
+.bar .r1{display:flex;gap:8px;align-items:center}
+.bar a{color:#fff;text-decoration:none;font-size:13px;border:1px solid #fff4;border-radius:10px;padding:8px 10px;white-space:nowrap}
+.bar select{flex:1;min-width:0;font-size:16px;font-weight:700;padding:9px 10px;border-radius:10px;border:0;background:#fff;color:#141A23}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{font-size:16px;font-weight:800;padding:13px 8px;border-radius:12px;border:2px solid #fff3;background:transparent;color:#fff}
+.seg button.on{background:#fff;color:#141A23;border-color:#fff}
+.stage{max-width:520px;margin:0 auto;min-height:calc(100vh - 120px)}
+.app{background:var(--bg);color:var(--tx);min-height:calc(100vh - 120px);position:relative;padding-bottom:30px}
+.app .pat{position:absolute;inset:0;pointer-events:none;opacity:1}
+.app>*:not(.pat){position:relative}
+.top{background:var(--acc);color:var(--on);padding:14px 14px;display:flex;gap:12px;align-items:center}
+.top .lg{font-size:34px;line-height:1}
+.top b{display:block;font-size:19px}.top small{opacity:.92;font-size:12px}
+.sec{padding:12px 12px 0}
+.card{background:var(--surf);border-radius:14px;box-shadow:0 0 0 1px var(--line);padding:12px}
+.card h3{margin:0 0 8px;font-size:14px;color:var(--mu);font-weight:700;display:flex;align-items:center;gap:8px}
+.dot{width:9px;height:9px;border-radius:50%;background:#e03131;animation:lat 1.4s infinite}
+@keyframes lat{50%{opacity:.25}}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--bg);border-radius:12px;padding:10px;box-shadow:0 0 0 1px var(--line);transition:.3s}
+.tile.flash{box-shadow:0 0 0 3px var(--acc);transform:scale(1.02)}
+.tile small{color:var(--mu);font-size:12px;display:block}
+.tile b{font-size:21px;color:var(--acc);display:block;margin:2px 0}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line);background:var(--surf);color:var(--tx);border-radius:99px;padding:7px 12px;font-size:13px;font-weight:700}
+.chip.on{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.tot{display:flex;justify-content:space-between;margin:10px 0 4px;font-size:13px;color:var(--mu)}.tot b{color:var(--tx);font-size:17px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:110px;margin-top:6px}
+.bars i{flex:1;background:var(--acc);border-radius:4px 4px 0 0;min-height:3px;opacity:.9}
+.lbl{display:flex;justify-content:space-between;font-size:11px;color:var(--mu);margin-top:4px}
+.row{display:flex;align-items:center;gap:8px;font-size:13px;margin:7px 0}.row span{width:92px;flex:none}
+.row div{flex:1;height:12px;background:var(--bg);border-radius:6px;overflow:hidden}.row div i{display:block;height:100%;background:var(--acc)}
+.row em{font-style:normal;font-weight:700;width:76px;text-align:right}
+.btn{display:block;width:100%;border:0;border-radius:14px;background:var(--acc);color:var(--on);font-size:18px;font-weight:800;padding:15px;margin-top:10px;box-shadow:0 4px 0 color-mix(in srgb,var(--acc) 65%,#000)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--acc) 65%,#000)}
+.btn.sec2{background:var(--surf);color:var(--acc);box-shadow:0 0 0 2px var(--acc);font-size:15px;padding:11px}
+.atajos{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.atajos button{border:1.5px solid var(--acc);background:var(--surf);color:var(--tx);border-radius:12px;padding:8px 2px;font-size:11px;display:flex;flex-direction:column;gap:2px;align-items:center}
+.atajos button span{font-size:24px}
+.monto{font-size:34px;font-weight:800;text-align:center;padding:8px;color:var(--acc)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pad button{background:var(--surf);border:1px solid var(--line);color:var(--tx);border-radius:12px;font-size:21px;font-weight:700;padding:12px}
+.ult{list-style:none;margin:0;padding:0}.ult li{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.ult li:last-child{border:0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#141A23;color:#fff;padding:11px 16px;border-radius:12px;font-weight:700;opacity:0;transition:.3s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+.nota{font-size:11px;color:#9aa5b5;text-align:center;padding:10px}
+</style></head><body>
+<div class="bar">
+  <div class="r1"><a href="index.html">← Volver</a><select id="rubro" aria-label="Rubro"></select></div>
+  <div class="seg"><button id="bDueno" class="on">👔 Dueño</button><button id="bSuc">🧾 Sucursal</button></div>
+</div>
+<div class="stage"><div class="app" id="app"><div class="pat" id="pat"></div><div id="vista"></div></div></div>
+<div class="nota">DEMO con datos de ejemplo · no guarda nada · PuntoVenta by RavenTechs</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+var RUBROS,TEMAS,rubro='Fiambrería',vista='dueno',periodo='7',monto='',sel=null;
+var SUC=['Centro','Sur'];
+var S={hoy:[0,0],cant:[0,0],ult:['—','—'],lista:[]};
+function $(i){return document.getElementById(i)}
+function money(n){return '$ '+Math.round(n).toLocaleString('es-AR')}
+function rnd(seed){var x=seed;return function(){x=(x*9301+49297)%233280;return x/233280}}
+function hash(s){var h=7;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%100003;return h}
+function toast(t){var e=$('toast');e.textContent=t;e.className='toast on';clearTimeout(toast.t);toast.t=setTimeout(function(){e.className='toast'},1600)}
+function tema(){return TEMAS[rubro]||{a:'#2A5BDB',d:'#8fb0ff',on:'#fff',e:['🛒'],at:[]}}
+function dark(){return window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches}
+function patron(e){var pos=[[20,24],[78,18],[130,52],[40,88],[100,104],[150,120],[14,140],[66,150]],s='';
+  pos.forEach(function(p,i){s+='<text x="'+p[0]+'" y="'+p[1]+'" font-size="22" transform="rotate('+((i%3-1)*18)+' '+p[0]+' '+p[1]+')">'+e[i%e.length]+'</text>'});
+  return 'url("data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'180\' height=\'170\' opacity=\''+(dark()?'.10':'.13')+'\'>'+s+'</svg>')+'")'}
+function aplicar(){var t=tema(),r=document.documentElement.style;
+  r.setProperty('--acc',dark()?t.d:t.a);r.setProperty('--on',dark()?(t.don||'#000'):t.on);
+  $('pat').style.backgroundImage=patron(t.e);document.querySelector('meta[name=theme-color]').content=t.a}
+function seedHoy(){var h=hash(rubro),R=rnd(h);S.hoy=[0,0];S.cant=[0,0];S.ult=['—','—'];S.lista=[];
+  var base=rubro==='Ferretería'||rubro==='Tienda de ropa'||rubro==='Pinturería'?9000:rubro==='Pollería'||rubro==='Carnicería'?6500:3500;
+  for(var s=0;s<2;s++){var n=9+Math.floor(R()*9);for(var i=0;i<n;i++){S.hoy[s]+=base*(0.4+R()*1.6);S.cant[s]++}S.ult[s]=(9+s)+':'+(10+Math.floor(R()*49))}
+  var it=(RUBROS[rubro]&&RUBROS[rubro].items.length)?RUBROS[rubro].items:['Venta'];
+  for(var k=0;k<4;k++)S.lista.push([it[k%it.length],Math.round(base*(0.4+R()*1.4)/50)*50,'Efectivo'])}
+function serie(n){var R=rnd(hash(rubro)+n),b=rubro==='Ferretería'||rubro==='Tienda de ropa'||rubro==='Pinturería'?70000:rubro==='Pollería'||rubro==='Carnicería'?55000:30000,a=[];
+  for(var i=0;i<n;i++)a.push(b*(0.55+R()*0.9)*(i%7===5?1.35:1));return a}
+function pintarDueno(){
+  var n=periodo==='7'?7:periodo==='30'?30:periodo==='mes'?new Date().getDate():30,d=serie(n),sum=d.reduce(function(a,b){return a+b},0),mx=Math.max.apply(null,d);
+  var ch=[['7','7 días'],['30','30 días'],['mes','Este mes'],['ant','Mes anterior']].map(function(p){return '<button class="chip'+(periodo===p[0]?' on':'')+'" data-p="'+p[0]+'">'+p[1]+'</button>'}).join('');
+  var c=hash(rubro),ef=0.46,tr=0.24,mp=0.20,qr=0.10;
+  var s1=sum*(0.52+((c%7)/100)),s2=sum-s1,mxs=Math.max(s1,s2);
+  function barra(l,v,m){return '<div class="row"><span>'+l+'</span><div><i style="width:'+Math.round(v/m*100)+'%"></i></div><em>'+money(v)+'</em></div>'}
+  var t=tema();
+  $('vista').innerHTML=
+  '<div class="top"><span class="lg">'+(RUBROS[rubro]?RUBROS[rubro].icon:'🏬')+'</span><div><b>'+rubro+' · 2 sucursales</b><small>PuntoVenta · Dashboard</small></div></div>'+
+  '<div class="sec"><div class="card"><h3><i class="dot"></i>En vivo · hoy</h3><div class="tiles">'+
+  SUC.map(function(s,i){return '<div class="tile" id="t'+i+'"><small>'+rubro+' '+s+'</small><b>'+money(S.hoy[i])+'</b><small>'+S.cant[i]+' ventas · última '+S.ult[i]+'</small></div>'}).join('')+
+  '</div><button class="btn sec2" id="sim">＋ Simular una venta en una sucursal</button></div></div>'+
+  '<div class="sec"><div class="card"><h3>Histórico</h3><div class="chips">'+ch+'</div>'+
+  '<div class="tot"><span>Total del período</span><b>'+money(sum)+'</b></div>'+
+  '<div class="bars">'+d.map(function(v){return '<i style="height:'+Math.round(v/mx*100)+'%"></i>'}).join('')+'</div>'+
+  '<div class="lbl"><span>'+(n>7?'hace '+n+' días':'hace 7 días')+'</span><span>hoy</span></div></div></div>'+
+  '<div class="sec"><div class="card"><h3>Medios de pago</h3>'+barra('Efectivo',sum*ef,sum*ef)+barra('Transferencia',sum*tr,sum*ef)+barra('Mercado Pago',sum*mp,sum*ef)+barra('QR',sum*qr,sum*ef)+'</div></div>'+
+  '<div class="sec"><div class="card"><h3>Comparativa entre sucursales</h3>'+barra(SUC[0],s1,mxs)+barra(SUC[1],s2,mxs)+'</div></div>';
+  $('sim').onclick=function(){var i=Math.floor(Math.random()*2),it=(RUBROS[rubro]&&RUBROS[rubro].items.length)?RUBROS[rubro].items:['Venta'];var v=Math.round((2000+Math.random()*9000)/50)*50;venta(i,v,it[Math.floor(Math.random()*it.length)])};
+  Array.prototype.forEach.call(document.querySelectorAll('[data-p]'),function(b){b.onclick=function(){periodo=b.getAttribute('data-p');pintarDueno()}})}
+function venta(i,v,nom){S.hoy[i]+=v;S.cant[i]++;var d=new Date();S.ult[i]=d.getHours()+':'+('0'+d.getMinutes()).slice(-2);S.lista.unshift([nom,v,'Efectivo']);
+  if(vista==='dueno'){var t=$('t'+i);if(t){t.querySelector('b').textContent=money(S.hoy[i]);t.querySelectorAll('small')[1].textContent=S.cant[i]+' ventas · última '+S.ult[i];t.classList.add('flash');setTimeout(function(){t.classList.remove('flash')},900)}}
+  toast('Venta '+money(v)+' · '+rubro+' '+SUC[i])}
+function pintarSuc(){
+  var t=tema(),R=RUBROS[rubro]||{items:[]},items=R.items||[];
+  var at=items.length?items.map(function(n,i){return '<button data-i="'+i+'"><span>'+((t.at&&t.at[i])||R.icon||'🛒')+'</span>'+n+'</button>'}).join(''):'';
+  var keys=['1','2','3','4','5','6','7','8','9','0','00','⌫'].map(function(k){return '<button data-k="'+k+'">'+k+'</button>'}).join('');
+  $('vista').innerHTML=
+  '<div class="top"><span class="lg">'+(R.icon||'🏬')+'</span><div><b>'+rubro+' '+SUC[0]+'</b><small>Sucursal · PuntoVenta · Vender</small></div></div>'+
+  '<div class="sec"><div class="card"><h3>Atajos de '+rubro.toLowerCase()+'</h3><div class="atajos">'+at+'</div></div></div>'+
+  '<div class="sec"><div class="card"><div class="monto" id="monto">'+money(+monto||0)+'</div><div class="pad">'+keys+'</div><button class="btn" id="cobrar">Cobrar</button></div></div>'+
+  '<div class="sec"><div class="card"><h3>Últimas ventas</h3><ul class="ult">'+S.lista.slice(0,5).map(function(x){return '<li><span>'+x[0]+'</span><b>'+money(x[1])+'</b></li>'}).join('')+'</ul></div></div>';
+  Array.prototype.forEach.call(document.querySelectorAll('[data-k]'),function(b){b.onclick=function(){var k=b.getAttribute('data-k');monto=k==='⌫'?monto.slice(0,-1):(monto+k).slice(0,7);$('monto').textContent=money(+monto||0)}});
+  Array.prototype.forEach.call(document.querySelectorAll('[data-i]'),function(b){b.onclick=function(){sel=items[+b.getAttribute('data-i')];toast('Producto: '+sel+' · cargá el importe')}});
+  $('cobrar').onclick=function(){var v=+monto;if(!v){toast('Cargá un importe');return}venta(0,v,sel||'Venta');monto='';sel=null;pintarSuc()}}
+function pintar(){aplicar();$('bDueno').className=vista==='dueno'?'on':'';$('bSuc').className=vista==='suc'?'on':'';vista==='dueno'?pintarDueno():pintarSuc();window.scrollTo(0,0)}
+function init(){
+  var sl=$('rubro');sl.innerHTML=Object.keys(RUBROS).filter(function(k){return TEMAS[k]}).map(function(k){return '<option value="'+k+'">'+RUBROS[k].icon+' '+k+'</option>'}).join('');
+  var q=new URLSearchParams(location.search).get('rubro');if(q&&TEMAS[q])rubro=q;sl.value=rubro;
+  sl.onchange=function(){rubro=sl.value;seedHoy();monto='';sel=null;pintar()};
+  $('bDueno').onclick=function(){vista='dueno';pintar()};$('bSuc').onclick=function(){vista='suc';pintar()};
+  seedHoy();pintar()}
+fetch('index.html',{cache:'no-cache'}).then(function(r){return r.text()}).then(function(h){
+  var a=h.match(/const RUBROS=\{[\s\S]*?\}\};/),b=h.match(/const TEMAS_RUBRO=\{[\s\S]*?\n\};/);
+  RUBROS=(new Function('return '+a[0].replace('const RUBROS=','').replace(/;$/,'')))();
+  TEMAS=(new Function('return '+b[0].replace('const TEMAS_RUBRO=','').replace(/;$/,'')))();
+  init()}).catch(function(){$('vista').innerHTML='<div class="sec"><div class="card">No se pudo cargar la demo. Abrila desde el menú admin con conexión.</div></div>'});
+})();
+</script></body></html>
