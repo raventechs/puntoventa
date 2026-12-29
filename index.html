@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PuntoVenta">
-<!-- PuntoVenta v3.21 — 2026-12-29 — BOTÓN «🎬 Demo» en el panel admin (demo.html: ver cada rubro como dueño o sucursal con datos de ejemplo, sin guardar nada). Antes: v3.20 — 2026-12-29 — 8 RUBROS NUEVOS (Pollería, Carnicería, Heladería, Cafetería, Librería, Pinturería, Peluquería, Veterinaria) con su tema. Antes: v3.19 — TEMA POR RUBRO (paleta, fondo con dibujos suaves, íconos en los atajos y encabezado según el rubro: Fiambrería, Ferretería, Verdulería, etc.; solo aspecto) y TABLERO DEL DUEÑO EN VIVO (se actualiza solo con cada venta nueva, total por sucursal en vivo y período a elegir: 7 días, 30 días, este mes, mes anterior). No toca datos ni reglas. v3.18 — 2026-12-27 — DISEÑO BASE RAVENTECHS: letras, colores, botones tipo tecla, tarjetas planas y gráfico de barras nuevo; claro y oscuro siguen al teléfono hasta que se elige con el botón. Solo cambia el aspecto, nada de los datos. v3.17 — 2026-12-04 — La carga de ventas/gastos ya no se corta si falta un índice de Firestore (sin esto no se veían ni clientes ni ventas) y la app se actualiza sola al salir una versión nueva. v3.16 — 2026-12-02 — ARREGLO: la lista de clientes «En cuenta» ya no depende de un índice de Firestore (el cliente se guardaba pero no aparecía); si falla la lectura ahora avisa con el motivo. v3.9 — 2026-11-09 — PLUS: Catálogo con stock y alertas (productos dentro del negocio, venta tocando productos, aviso de faltantes) y Tablero del dueño; ambos se activan con botones en el menú admin; cuentas anteriores y pruebas de 14 días los ven. v3.0 — 2026-11-08 — PLAN BÁSICO/AVANZADA: cuentas nuevas arrancan en Básica (Vender, Ventas, En cuenta, Gastos, Caja); Avanzada se activa desde el menú admin. Formas de pago nuevas: Transferencia, Fiado y pago mixto. Fiado = cuenta corriente por cliente (deuda, cobros parciales, aviso por WhatsApp). Prueba de 14 días nueva (demoHasta, sin bloqueo) solo para cuentas nuevas. ARREGLO: la fecha del día usaba hora UTC (ventas de las 21 a 24 hs quedaban en el día siguiente); ahora hora de Argentina. Los empleados ya no se bloquean por la prueba. v2.2 — 2026-10-26 — BACKUP ARREGLADO: el botón no funcionaba (la función no era visible desde la pantalla) y el automático no guardaba nada. v2.1 — 2026-07-02 — P1+P3+P5 ROBUSTEZ -->
+<!-- PuntoVenta v3.22 — 2026-12-29 — LOGIN CON ELEMENTO ANIMADO POR RUBRO (queso gruyere con ratón en Fiambrería, y 8 más; link ?rubro=fiambreria y el celular lo recuerda). Antes: v3.21 — 2026-12-29 — BOTÓN «🎬 Demo» en el panel admin (demo.html: ver cada rubro como dueño o sucursal con datos de ejemplo, sin guardar nada). Antes: v3.20 — 2026-12-29 — 8 RUBROS NUEVOS (Pollería, Carnicería, Heladería, Cafetería, Librería, Pinturería, Peluquería, Veterinaria) con su tema. Antes: v3.19 — TEMA POR RUBRO (paleta, fondo con dibujos suaves, íconos en los atajos y encabezado según el rubro: Fiambrería, Ferretería, Verdulería, etc.; solo aspecto) y TABLERO DEL DUEÑO EN VIVO (se actualiza solo con cada venta nueva, total por sucursal en vivo y período a elegir: 7 días, 30 días, este mes, mes anterior). No toca datos ni reglas. v3.18 — 2026-12-27 — DISEÑO BASE RAVENTECHS: letras, colores, botones tipo tecla, tarjetas planas y gráfico de barras nuevo; claro y oscuro siguen al teléfono hasta que se elige con el botón. Solo cambia el aspecto, nada de los datos. v3.17 — 2026-12-04 — La carga de ventas/gastos ya no se corta si falta un índice de Firestore (sin esto no se veían ni clientes ni ventas) y la app se actualiza sola al salir una versión nueva. v3.16 — 2026-12-02 — ARREGLO: la lista de clientes «En cuenta» ya no depende de un índice de Firestore (el cliente se guardaba pero no aparecía); si falla la lectura ahora avisa con el motivo. v3.9 — 2026-11-09 — PLUS: Catálogo con stock y alertas (productos dentro del negocio, venta tocando productos, aviso de faltantes) y Tablero del dueño; ambos se activan con botones en el menú admin; cuentas anteriores y pruebas de 14 días los ven. v3.0 — 2026-11-08 — PLAN BÁSICO/AVANZADA: cuentas nuevas arrancan en Básica (Vender, Ventas, En cuenta, Gastos, Caja); Avanzada se activa desde el menú admin. Formas de pago nuevas: Transferencia, Fiado y pago mixto. Fiado = cuenta corriente por cliente (deuda, cobros parciales, aviso por WhatsApp). Prueba de 14 días nueva (demoHasta, sin bloqueo) solo para cuentas nuevas. ARREGLO: la fecha del día usaba hora UTC (ventas de las 21 a 24 hs quedaban en el día siguiente); ahora hora de Argentina. Los empleados ya no se bloquean por la prueba. v2.2 — 2026-10-26 — BACKUP ARREGLADO: el botón no funcionaba (la función no era visible desde la pantalla) y el automático no guardaba nada. v2.1 — 2026-07-02 — P1+P3+P5 ROBUSTEZ -->
 <title>PuntoVenta</title>
 <meta name="theme-color" content="#F27B13">
 <meta name="mobile-web-app-capable" content="yes">
@@ -62,6 +62,24 @@ input,select,button,textarea{font-family:var(--font)}
 .brand-row{display:flex;align-items:center;gap:12px;margin-bottom:32px}
 .brand-icon{width:44px;height:44px;background:var(--navy);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;user-select:none;flex-shrink:0}
 .brand-name{font-size:22px;font-weight:800;color:var(--navy)}
+.login-anim{margin-left:auto;width:68px;height:68px;flex:none;display:flex;align-items:center;justify-content:center}
+.login-anim svg *{transform-box:fill-box;transform-origin:center}
+.pva-sway{animation:pvaSway 5s ease-in-out infinite}.pva-wedge{animation:pvaWedge 3.6s ease-in-out infinite}.pva-mouse{animation:pvaMouse 3.6s ease-in-out infinite}
+@keyframes pvaSway{50%{transform:rotate(9deg)}0%,100%{transform:rotate(-9deg)}}
+@keyframes pvaWedge{0%,18%,100%{transform:translate(0,0) rotate(0)}45%,70%{transform:translate(8px,-7px) rotate(12deg)}}
+@keyframes pvaMouse{0%,25%,100%{transform:translate(4px,6px);opacity:0}45%,70%{transform:translate(0,0);opacity:1}}
+.pva-spin{animation:pvaSpin 6s linear infinite}@keyframes pvaSpin{to{transform:rotate(360deg)}}
+.pva-roll{animation:pvaRoll 2.6s ease-in-out infinite}@keyframes pvaRoll{50%{transform:translateX(5px)}0%,100%{transform:translateX(-5px)}}
+.pva-wheel{animation:pvaSpin 1.2s linear infinite}
+.pva-bounce{animation:pvaBounce 1.6s cubic-bezier(.3,.7,.4,1) infinite}@keyframes pvaBounce{50%{transform:translateY(-9px) scale(1.04,.96)}0%,100%{transform:translateY(0)}}
+.pva-puff{animation:pvaPuff 3s ease-in-out infinite}@keyframes pvaPuff{50%{transform:scale(1.07,1.1)}}
+.pva-steam{animation:pvaSteam 2.4s ease-in-out infinite}@keyframes pvaSteam{0%{opacity:0;transform:translateY(6px)}50%{opacity:.9}100%{opacity:0;transform:translateY(-6px)}}
+.pva-tilt{animation:pvaTilt 3s ease-in-out infinite}@keyframes pvaTilt{50%{transform:rotate(-8deg)}0%,100%{transform:rotate(5deg)}}
+.pva-swing{animation:pvaSwing 2.8s ease-in-out infinite;transform-origin:50% 10%}@keyframes pvaSwing{50%{transform:rotate(14deg)}0%,100%{transform:rotate(-14deg)}}
+.pva-pill{animation:pvaPill 3.2s ease-in-out infinite}@keyframes pvaPill{50%{transform:rotate(25deg)}0%,100%{transform:rotate(-25deg)}}
+.pva-emoji{font-size:38px;display:inline-block;animation:pvaBounce 2s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.login-anim *,.pva-emoji{animation:none!important}}
+
 .brand-name span{color:var(--gold)}
 .auth-title{font-size:24px;font-weight:800;color:var(--navy);margin-bottom:6px}
 .auth-sub{font-size:14px;color:var(--muted);margin-bottom:24px}
@@ -768,6 +786,7 @@ html[data-theme="dark"] .venta-medio-icon.transferencia,html[data-theme="dark"] 
     <div class="brand-row">
       <div class="brand-icon" id="login-logo">🛒</div>
       <div class="brand-name">Punto<span>Venta</span></div>
+      <div id="login-anim" class="login-anim"></div>
     </div>
     <div class="auth-title" id="auth-title">Bienvenido</div>
     <div class="auth-sub">Tus ventas, tu caja y tus cuentas, ordenadas</div>
@@ -1931,9 +1950,37 @@ function aplicarRubro(tipo){
     `${sel}{background-color:var(--rt-bg);background-image:${patronRubro(T.e,.10)};background-size:200px 200px}`+
     `html[data-theme="dark"][data-rubro] .main,html[data-theme="dark"][data-rubro] #screen-employee.active{background-image:${patronRubro(T.e,.13)}}`+
     `html[data-rubro] .page .cierre-card,html[data-rubro] .page .negocio-card,html[data-rubro] .emp-body .cierre-card{background-color:var(--rt-surf)}`;
+  try{localStorage.setItem('pv_rubro',tipo);}catch(_){}
   const lg=document.getElementById('sidebar-logo');if(lg)lg.textContent=RUBROS[tipo].icon;
   const el=document.getElementById('emp-logo');if(el)el.innerHTML=RUBROS[tipo].icon+' Punto<span>Venta</span>';
 }
+// v3.22 — ELEMENTO ANIMADO DEL LOGIN POR RUBRO (SVG propio, solo aspecto). El rubro viene de ?rubro=fiambreria o del último rubro usado en este celular.
+const _A=(b)=>`<svg viewBox="0 0 64 64" width="68" height="68" aria-hidden="true">${b}</svg>`;
+const ANIM_RUBRO={
+ 'Fiambrería':_A(`<g class="pva-sway"><path d="M32 34L56 34A24 24 0 1 1 50.4 18.6Z" fill="#F6C945" stroke="#C98A12" stroke-width="2" stroke-linejoin="round"/><circle cx="24" cy="26" r="3.4" fill="#E0A81E"/><circle cx="38" cy="48" r="4.2" fill="#E0A81E"/><circle cx="18" cy="42" r="2.6" fill="#E0A81E"/><circle cx="31" cy="38" r="2" fill="#E0A81E"/><g class="pva-mouse"><circle cx="48" cy="29" r="4.2" fill="#9AA3AE" stroke="#6B7480" stroke-width="1"/><circle cx="45.4" cy="25.6" r="2" fill="#B8C0CA" stroke="#6B7480" stroke-width=".8"/><circle cx="50.6" cy="25.6" r="2" fill="#B8C0CA" stroke="#6B7480" stroke-width=".8"/><circle cx="46.9" cy="28.4" r=".8" fill="#222"/><circle cx="50" cy="28.4" r=".8" fill="#222"/></g><path class="pva-wedge" d="M32 34L56 34A24 24 0 0 0 50.4 18.6Z" fill="#F6C945" stroke="#C98A12" stroke-width="2" stroke-linejoin="round"/></g>`),
+ 'Kiosco':_A(`<rect x="30" y="34" width="4" height="26" rx="2" fill="#E8D7B4"/><g class="pva-spin"><circle cx="32" cy="24" r="17" fill="#FF6B9D" stroke="#C2255C" stroke-width="2"/><path d="M32 24m0 0a3 3 0 1 1 3 3a6 6 0 1 1-6-6a9 9 0 1 1 9 9a12 12 0 1 1-12-12" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></g>`),
+ 'Almacén':_A(`<g class="pva-roll"><path d="M6 12h8l6 28h28l6-20H17" fill="#CFE8D5" stroke="#2B8A3E" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="25" cy="50" r="4.5" fill="#2B8A3E" class="pva-wheel"/><circle cx="43" cy="50" r="4.5" fill="#2B8A3E" class="pva-wheel"/><rect x="27" y="22" width="7" height="10" rx="1.5" fill="#F4B740"/><rect x="36" y="25" width="7" height="7" rx="1.5" fill="#E8590C"/></g>`),
+ 'Verdulería':_A(`<g class="pva-bounce"><circle cx="32" cy="36" r="19" fill="#E8392F" stroke="#A61E16" stroke-width="2"/><path d="M32 18c-6-2-10 0-12 3 5 1 8 0 12-3zM32 18c6-2 10 0 12 3-5 1-8 0-12-3zM32 18c0-5 2-8 5-9" fill="#3A9B44" stroke="#2B7A33" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="25" cy="31" rx="3.6" ry="6" transform="rotate(25 25 31)" fill="#fff" opacity=".35"/></g>`),
+ 'Panadería':_A(`<path class="pva-steam" d="M22 18c-3-4 3-6 0-10M32 18c-3-4 3-6 0-10M42 18c-3-4 3-6 0-10" fill="none" stroke="#9AA3AE" stroke-width="2.4" stroke-linecap="round"/><g class="pva-puff"><path d="M8 44c-3-14 8-20 24-20s27 6 24 20c-1 5-8 8-24 8S9 49 8 44z" fill="#E6A53A" stroke="#A8620B" stroke-width="2.2" stroke-linejoin="round"/><path d="M20 32l6 12M32 30l6 14M44 32l5 11" fill="none" stroke="#F8D88B" stroke-width="3" stroke-linecap="round"/></g>`),
+ 'Bazar':_A(`<path class="pva-steam" d="M24 16c-3-4 3-6 0-10M34 16c-3-4 3-6 0-10" fill="none" stroke="#9AA3AE" stroke-width="2.4" stroke-linecap="round"/><g class="pva-tilt"><path d="M10 24h36v10c0 10-7 16-18 16S10 44 10 34z" fill="#B7A1FF" stroke="#6D4AD8" stroke-width="2.2" stroke-linejoin="round"/><path d="M46 28h4a6 6 0 0 1 0 12h-5" fill="none" stroke="#6D4AD8" stroke-width="2.4" stroke-linecap="round"/><path d="M16 30h24" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".7"/></g>`),
+ 'Tienda de ropa':_A(`<g class="pva-swing"><path d="M32 6a4 4 0 0 1 4 4c0 3-4 3-4 7M32 17L8 34h48z" fill="none" stroke="#6B7480" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M18 34l-6 16h40l-6-16-8 5h-12z" fill="#F783AC" stroke="#C2255C" stroke-width="2.2" stroke-linejoin="round"/></g>`),
+ 'Ferretería':_A(`<g class="pva-spin"><path d="M32 6l4 6 7-2 1 7 7 2-3 6 5 5-5 5 3 6-7 2-1 7-7-2-4 6-4-6-7 2-1-7-7-2 3-6-5-5 5-5-3-6 7-2 1-7 7 2z" fill="#FFB547" stroke="#B86E00" stroke-width="2" stroke-linejoin="round"/><circle cx="32" cy="32" r="8" fill="#fff" stroke="#B86E00" stroke-width="2"/></g>`),
+ 'Farmacia':_A(`<g class="pva-pill"><rect x="10" y="22" width="44" height="20" rx="10" fill="#fff" stroke="#0B8F6B" stroke-width="2.4"/><path d="M32 22h12a10 10 0 0 1 0 20H32z" fill="#34D1A1" stroke="#0B8F6B" stroke-width="2.4" stroke-linejoin="round"/><path d="M16 28h10" stroke="#0B8F6B" stroke-width="2.4" stroke-linecap="round" opacity=".5"/></g>`)
+};
+const slugRubro=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+function rubroDeSlug(s){const k=slugRubro(s);return Object.keys(RUBROS).find(t=>slugRubro(t)===k)||'';}
+function pintarLoginRubro(tipo){
+  const box=document.getElementById('login-anim');if(!box)return;
+  if(!RUBROS[tipo]||tipo==='Otro'){box.innerHTML='';return;}
+  const lg=document.getElementById('login-logo');if(lg)lg.textContent=RUBROS[tipo].icon;
+  box.innerHTML=ANIM_RUBRO[tipo]||`<span class="pva-emoji">${RUBROS[tipo].icon}</span>`;
+}
+(function loginRubro(){
+  let tipo='';
+  try{const q=new URLSearchParams(location.search).get('rubro');if(q)tipo=rubroDeSlug(q);if(tipo)localStorage.setItem('pv_rubro',tipo);else tipo=localStorage.getItem('pv_rubro')||'';}catch(_){}
+  if(!tipo||!RUBROS[tipo])return;
+  try{aplicarRubro(tipo);pintarLoginRubro(tipo);}catch(_){}
+})();
 const opcionesRubros=sel=>Object.keys(RUBROS).map(t=>`<option value="${t}"${sel===t?' selected':''}>${RUBROS[t].icon} ${t}</option>`).join('');
 document.getElementById('neg-tipo').innerHTML=opcionesRubros('Kiosco');
 function preguntarRubro(){
