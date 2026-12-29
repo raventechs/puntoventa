@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PuntoVenta">
-<!-- PuntoVenta v3.19 — 2026-12-29 — TEMA POR RUBRO (paleta, fondo con dibujos suaves, íconos en los atajos y encabezado según el rubro: Fiambrería, Ferretería, Verdulería, etc.; solo aspecto) y TABLERO DEL DUEÑO EN VIVO (se actualiza solo con cada venta nueva, total por sucursal en vivo y período a elegir: 7 días, 30 días, este mes, mes anterior). No toca datos ni reglas. v3.18 — 2026-12-27 — DISEÑO BASE RAVENTECHS: letras, colores, botones tipo tecla, tarjetas planas y gráfico de barras nuevo; claro y oscuro siguen al teléfono hasta que se elige con el botón. Solo cambia el aspecto, nada de los datos. v3.17 — 2026-12-04 — La carga de ventas/gastos ya no se corta si falta un índice de Firestore (sin esto no se veían ni clientes ni ventas) y la app se actualiza sola al salir una versión nueva. v3.16 — 2026-12-02 — ARREGLO: la lista de clientes «En cuenta» ya no depende de un índice de Firestore (el cliente se guardaba pero no aparecía); si falla la lectura ahora avisa con el motivo. v3.9 — 2026-11-09 — PLUS: Catálogo con stock y alertas (productos dentro del negocio, venta tocando productos, aviso de faltantes) y Tablero del dueño; ambos se activan con botones en el menú admin; cuentas anteriores y pruebas de 14 días los ven. v3.0 — 2026-11-08 — PLAN BÁSICO/AVANZADA: cuentas nuevas arrancan en Básica (Vender, Ventas, En cuenta, Gastos, Caja); Avanzada se activa desde el menú admin. Formas de pago nuevas: Transferencia, Fiado y pago mixto. Fiado = cuenta corriente por cliente (deuda, cobros parciales, aviso por WhatsApp). Prueba de 14 días nueva (demoHasta, sin bloqueo) solo para cuentas nuevas. ARREGLO: la fecha del día usaba hora UTC (ventas de las 21 a 24 hs quedaban en el día siguiente); ahora hora de Argentina. Los empleados ya no se bloquean por la prueba. v2.2 — 2026-10-26 — BACKUP ARREGLADO: el botón no funcionaba (la función no era visible desde la pantalla) y el automático no guardaba nada. v2.1 — 2026-07-02 — P1+P3+P5 ROBUSTEZ -->
+<!-- PuntoVenta v3.20 — 2026-12-29 — 8 RUBROS NUEVOS (Pollería, Carnicería, Heladería, Cafetería, Librería, Pinturería, Peluquería, Veterinaria) con su tema. Antes: v3.19 — TEMA POR RUBRO (paleta, fondo con dibujos suaves, íconos en los atajos y encabezado según el rubro: Fiambrería, Ferretería, Verdulería, etc.; solo aspecto) y TABLERO DEL DUEÑO EN VIVO (se actualiza solo con cada venta nueva, total por sucursal en vivo y período a elegir: 7 días, 30 días, este mes, mes anterior). No toca datos ni reglas. v3.18 — 2026-12-27 — DISEÑO BASE RAVENTECHS: letras, colores, botones tipo tecla, tarjetas planas y gráfico de barras nuevo; claro y oscuro siguen al teléfono hasta que se elige con el botón. Solo cambia el aspecto, nada de los datos. v3.17 — 2026-12-04 — La carga de ventas/gastos ya no se corta si falta un índice de Firestore (sin esto no se veían ni clientes ni ventas) y la app se actualiza sola al salir una versión nueva. v3.16 — 2026-12-02 — ARREGLO: la lista de clientes «En cuenta» ya no depende de un índice de Firestore (el cliente se guardaba pero no aparecía); si falla la lectura ahora avisa con el motivo. v3.9 — 2026-11-09 — PLUS: Catálogo con stock y alertas (productos dentro del negocio, venta tocando productos, aviso de faltantes) y Tablero del dueño; ambos se activan con botones en el menú admin; cuentas anteriores y pruebas de 14 días los ven. v3.0 — 2026-11-08 — PLAN BÁSICO/AVANZADA: cuentas nuevas arrancan en Básica (Vender, Ventas, En cuenta, Gastos, Caja); Avanzada se activa desde el menú admin. Formas de pago nuevas: Transferencia, Fiado y pago mixto. Fiado = cuenta corriente por cliente (deuda, cobros parciales, aviso por WhatsApp). Prueba de 14 días nueva (demoHasta, sin bloqueo) solo para cuentas nuevas. ARREGLO: la fecha del día usaba hora UTC (ventas de las 21 a 24 hs quedaban en el día siguiente); ahora hora de Argentina. Los empleados ya no se bloquean por la prueba. v2.2 — 2026-10-26 — BACKUP ARREGLADO: el botón no funcionaba (la función no era visible desde la pantalla) y el automático no guardaba nada. v2.1 — 2026-07-02 — P1+P3+P5 ROBUSTEZ -->
 <title>PuntoVenta</title>
 <meta name="theme-color" content="#F27B13">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1882,6 +1882,14 @@ const RUBROS={
   'Tienda de ropa':{icon:'👕',ej:'Remera, jean, campera…',items:['Remera','Jean','Camisa','Campera','Accesorio']},
   'Ferretería':{icon:'🔧',ej:'Tornillos, pintura…',items:['Tornillos','Pintura','Herramienta','Eléctrico','Plomería']},
   'Farmacia':{icon:'💊',ej:'Perfumería, medicamento…',items:['Perfumería','Medicamento','Higiene','Vitaminas','Pañales']},
+  'Pollería':{icon:'🍗',ej:'Pollo entero, suprema…',items:['Pollo entero','Suprema','Muslo','Huevos','Cerdo']},
+  'Carnicería':{icon:'🥩',ej:'Asado, milanesa, picada…',items:['Asado','Milanesa','Carne picada','Chorizo','Pollo']},
+  'Heladería':{icon:'🍦',ej:'1/4 kilo, cucurucho…',items:['1 kilo','1/2 kilo','1/4 kilo','Cucurucho','Postre']},
+  'Cafetería':{icon:'☕',ej:'Café, medialunas…',items:['Café','Cortado','Medialunas','Tostado','Torta']},
+  'Librería':{icon:'📚',ej:'Cuaderno, fotocopias…',items:['Cuaderno','Lapicera','Fotocopias','Mochila','Útiles']},
+  'Pinturería':{icon:'🎨',ej:'Látex, rodillo, pincel…',items:['Látex','Esmalte','Rodillo','Pincel','Tinte']},
+  'Peluquería':{icon:'💇',ej:'Corte, color, brushing…',items:['Corte','Color','Brushing','Barba','Producto']},
+  'Veterinaria':{icon:'🐾',ej:'Alimento, vacuna…',items:['Alimento','Consulta','Vacuna','Antiparasitario','Accesorio']},
   'Otro':{icon:'🏬',ej:'Lo que vendiste',items:[]}};
 const rubroDe=n=>RUBROS[(n&&n.tipo)||'']||null;
 // v3.19 — TEMA POR RUBRO: paleta, fondo con dibujos suaves, íconos de atajos y encabezado según el rubro del negocio (solo aspecto; no toca datos)
@@ -1894,7 +1902,15 @@ const TEMAS_RUBRO={
   'Bazar':{a:'#6D4AD8',d:'#B7A1FF',on:'#FFFFFF',don:'#140A33',e:['🍽️','🥄','🫖','🏺','🧺'],at:['🍽️','🍳','🧽','🎁','🧴']},
   'Tienda de ropa':{a:'#C2255C',d:'#F783AC',on:'#FFFFFF',don:'#2B0613',e:['👕','👖','🧥','👗','🧢'],at:['👕','👖','👔','🧥','🧢']},
   'Ferretería':{a:'#B86E00',d:'#FFB547',on:'#FFFFFF',don:'#251500',e:['🔧','🔨','🪛','🪚','🔩'],at:['🔩','🎨','🔨','💡','🚿']},
-  'Farmacia':{a:'#0B8F6B',d:'#63E6BE',on:'#FFFFFF',don:'#04201A',e:['💊','🩹','🧴','🌿','🩺'],at:['🧴','💊','🧼','🍊','🍼']}
+  'Farmacia':{a:'#0B8F6B',d:'#63E6BE',on:'#FFFFFF',don:'#04201A',e:['💊','🩹','🧴','🌿','🩺'],at:['🧴','💊','🧼','🍊','🍼']},
+  'Pollería':{a:'#C77700',d:'#FFC24D',on:'#FFFFFF',don:'#2A1A00',e:['🍗','🐔','🥚','🍖','🔥'],at:['🐔','🍗','🍖','🥚','🥩']},
+  'Carnicería':{a:'#9B1C2E',d:'#FF8FA0',on:'#FFFFFF',don:'#2B0812',e:['🥩','🍖','🔪','🌭','🔥'],at:['🥩','🍖','🍔','🌭','🍗']},
+  'Heladería':{a:'#D6336C',d:'#FF99BE',on:'#FFFFFF',don:'#2B0715',e:['🍦','🍨','🍧','🍒','🍓'],at:['🍨','🍦','🍧','🍰','🍫']},
+  'Cafetería':{a:'#7B4B2A',d:'#E0B48F',on:'#FFFFFF',don:'#24140A',e:['☕','🥐','🍪','🍰','🫘'],at:['☕','🫖','🥐','🥪','🍰']},
+  'Librería':{a:'#1971C2',d:'#8EC5FF',on:'#FFFFFF',don:'#051B33',e:['📚','✏️','📓','🖍️','📎'],at:['📓','🖊️','🖨️','🎒','✂️']},
+  'Pinturería':{a:'#E8590C',d:'#FFA770',on:'#FFFFFF',don:'#2B1002',e:['🎨','🖌️','🪣','🏠','🖼️'],at:['🪣','🪣','🖌️','🎨','🎨']},
+  'Peluquería':{a:'#7048E8',d:'#B9A4FF',on:'#FFFFFF',don:'#150A3A',e:['💇','✂️','💈','🪮','💅'],at:['✂️','🎨','💨','🪒','🧴']},
+  'Veterinaria':{a:'#0C8599',d:'#74D7E6',on:'#FFFFFF',don:'#032229',e:['🐶','🐱','🐾','🦴','🐟'],at:['🦴','🩺','💉','🪱','🦮']}
 };
 function patronRubro(e,op){
   const pos=[[14,48],[104,38],[58,112],[150,104],[22,164],[118,176]];
